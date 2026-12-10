@@ -1,0 +1,359 @@
+{
+ "title": "RSA, hashes, MAC and digital signatures",
+ "simple": "RSA is a lock with two different keys: a public key anyone can use to lock, and a private key only you can use to unlock.\nIt works because multiplying two big primes is easy, but splitting the product back into the primes is practically impossible.\nA hash squeezes any message into a short fixed-size fingerprint; change one bit and the fingerprint changes completely.\nA MAC is a hash mixed with a shared secret key, so the receiver knows the message was not changed AND came from someone with the key.\nA digital signature is RSA run backwards on a hash: you 'lock' the hash with your private key, and anyone can check it with your public key.\nSignatures give integrity, authentication and non-repudiation (you can't deny you signed). MACs can't give non-repudiation, because both sides share the key.",
+ "analogy": "RSA is a post box: anyone can drop a letter in through the slot (public key), only the owner has the key to open it (private key). A signature is the opposite: a wax seal only you can press, that everyone can recognise.",
+ "animation": [
+  {
+   "title": "Pick two primes",
+   "text": "Choose two secret primes. Real RSA uses 1024-bit primes; we use tiny ones to see every number.",
+   "math": "p = 3, q = 11",
+   "boxes": [
+    {
+     "label": "p",
+     "value": "3",
+     "hot": true
+    },
+    {
+     "label": "q",
+     "value": "11",
+     "hot": true
+    },
+    {
+     "label": "n",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "φ(n)",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "e",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "d",
+     "value": "?",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Compute n and φ(n)",
+   "text": "n is public and part of both keys. φ(n) counts numbers coprime to n and stays secret.",
+   "math": "n = p·q = 33,  φ(n) = (p−1)(q−1) = 20",
+   "boxes": [
+    {
+     "label": "p",
+     "value": "3",
+     "hot": false
+    },
+    {
+     "label": "q",
+     "value": "11",
+     "hot": false
+    },
+    {
+     "label": "n",
+     "value": "33",
+     "hot": true
+    },
+    {
+     "label": "φ(n)",
+     "value": "20",
+     "hot": true
+    },
+    {
+     "label": "e",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "d",
+     "value": "?",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Choose public exponent e",
+   "text": "e must share no factor with φ(n). Real systems use 65537.",
+   "math": "gcd(e, 20) = 1  →  e = 3",
+   "boxes": [
+    {
+     "label": "n",
+     "value": "33",
+     "hot": false
+    },
+    {
+     "label": "φ(n)",
+     "value": "20",
+     "hot": false
+    },
+    {
+     "label": "e",
+     "value": "3",
+     "hot": true
+    },
+    {
+     "label": "d",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "public key",
+     "value": "(3, 33)",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Find private exponent d",
+   "text": "d is the inverse of e modulo φ(n): e·d leaves remainder 1 when divided by φ(n).",
+   "math": "3·d ≡ 1 (mod 20)  →  d = 7  (3·7 = 21 = 20+1)",
+   "boxes": [
+    {
+     "label": "n",
+     "value": "33",
+     "hot": false
+    },
+    {
+     "label": "e",
+     "value": "3",
+     "hot": false
+    },
+    {
+     "label": "d",
+     "value": "7",
+     "hot": true
+    },
+    {
+     "label": "public key",
+     "value": "(3, 33)",
+     "hot": false
+    },
+    {
+     "label": "private key",
+     "value": "(7, 33)",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Encrypt",
+   "text": "Sender uses the PUBLIC key. Message must be a number smaller than n.",
+   "math": "c = mᵉ mod n = 4³ mod 33 = 64 mod 33 = 31",
+   "boxes": [
+    {
+     "label": "m",
+     "value": "4",
+     "hot": false
+    },
+    {
+     "label": "e",
+     "value": "3",
+     "hot": false
+    },
+    {
+     "label": "n",
+     "value": "33",
+     "hot": false
+    },
+    {
+     "label": "c",
+     "value": "31",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Decrypt",
+   "text": "Only the owner of d can undo it.",
+   "math": "m = cᵈ mod n = 31⁷ mod 33 = 4",
+   "boxes": [
+    {
+     "label": "c",
+     "value": "31",
+     "hot": false
+    },
+    {
+     "label": "d",
+     "value": "7",
+     "hot": false
+    },
+    {
+     "label": "n",
+     "value": "33",
+     "hot": false
+    },
+    {
+     "label": "m",
+     "value": "4",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Sign a hash",
+   "text": "To sign, hash the message first, then apply the PRIVATE key. Anyone verifies with the public key.",
+   "math": "s = H(m)ᵈ mod n;  verify: sᵉ mod n == H(m)?  e.g. H=4: s = 4⁷ mod 33 = 16, 16³ mod 33 = 4 ✓",
+   "boxes": [
+    {
+     "label": "H(m)",
+     "value": "4",
+     "hot": false
+    },
+    {
+     "label": "s = sign",
+     "value": "16",
+     "hot": true
+    },
+    {
+     "label": "verify sᵉ",
+     "value": "4",
+     "hot": true
+    },
+    {
+     "label": "valid?",
+     "value": "yes",
+     "hot": true
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "RSA algorithm explained with example step by step",
+  "why": "A worked small-number example makes the key generation steps stick before the exam."
+ },
+ "visual": {
+  "name": "CrypTool-Online",
+  "url": "https://www.cryptool.org/en/cto/",
+  "embeddable": false,
+  "why": "Try RSA, hashes and classical ciphers in the browser with your own numbers."
+ },
+ "read": [
+  {
+   "book": "Atul Kahate, Cryptography and Network Security",
+   "section": "Asymmetric key cryptography: RSA; message digests, MAC, digital signatures",
+   "free": "Boneh & Shoup, A Graduate Course in Applied Cryptography (toc.cryptobook.us), RSA and signatures chapters"
+  }
+ ],
+ "practice": {
+  "task": "Run toy RSA: generate keys for p=5, q=11, encrypt m=9, decrypt it back, then sign and verify m=9.",
+  "language": "Python",
+  "code": "from math import gcd\np, q = 5, 11\nn, phi = p * q, (p - 1) * (q - 1)\ne = 3\nassert gcd(e, phi) == 1\nd = pow(e, -1, phi)          # modular inverse (Python 3.8+)\nm = 9\nc = pow(m, e, n)\nprint(\"n =\", n, \"phi =\", phi, \"d =\", d)\nprint(\"cipher =\", c, \"decrypted =\", pow(c, d, n))\ns = pow(m, d, n)             # sign with private key\nprint(\"signature =\", s, \"verifies:\", pow(s, e, n) == m)\n",
+  "links": [
+   {
+    "name": "Python Tutor (step through the code)",
+    "url": "https://pythontutor.com/"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "p = 5, q = 7. What is φ(n)?",
+   "options": [
+    "35",
+    "24",
+    "12",
+    "30"
+   ],
+   "answer": 1,
+   "why": "φ(n) = (5−1)(7−1) = 24."
+  },
+  {
+   "q": "Which key does the SENDER use to encrypt a confidential message to Bob?",
+   "options": [
+    "Sender's private key",
+    "Bob's public key",
+    "Bob's private key",
+    "Shared secret key"
+   ],
+   "answer": 1,
+   "why": "Anyone can lock with Bob's public key; only Bob's private key unlocks."
+  },
+  {
+   "q": "Which key creates a digital signature?",
+   "options": [
+    "Signer's private key",
+    "Receiver's public key",
+    "Signer's public key",
+    "Session key"
+   ],
+   "answer": 0,
+   "why": "Only the signer has the private key, which is why a signature proves who signed."
+  },
+  {
+   "q": "Which property does a MAC NOT provide?",
+   "options": [
+    "Integrity",
+    "Authentication",
+    "Non-repudiation",
+    "Detecting tampering"
+   ],
+   "answer": 2,
+   "why": "Both parties share the MAC key, so either could have made the tag."
+  },
+  {
+   "q": "Why do we sign H(m) instead of m?",
+   "options": [
+    "Hashes are secret",
+    "It is faster and works for long messages",
+    "RSA cannot sign",
+    "To hide m"
+   ],
+   "answer": 1,
+   "why": "RSA works on numbers smaller than n; the hash is short and fixed-size, so signing is fast for any message length."
+  }
+ ],
+ "cards": [
+  {
+   "front": "RSA key generation steps",
+   "back": "Pick primes p,q; n=pq; φ=(p−1)(q−1); choose e with gcd(e,φ)=1; d = e⁻¹ mod φ. Public (e,n), private (d,n)."
+  },
+  {
+   "front": "RSA encrypt / decrypt",
+   "back": "c = mᵉ mod n;  m = cᵈ mod n"
+  },
+  {
+   "front": "Hash vs MAC vs signature",
+   "back": "Hash: integrity only. MAC: integrity + authentication (shared key). Signature: integrity + authentication + non-repudiation (private key)."
+  },
+  {
+   "front": "Why is RSA secure?",
+   "back": "Recovering d needs φ(n), which needs factoring n = pq; factoring large n is infeasible."
+  },
+  {
+   "front": "Properties of a good hash",
+   "back": "Pre-image resistance, second pre-image resistance, collision resistance; avalanche effect."
+  }
+ ],
+ "sources": [
+  {
+   "type": "visualiser",
+   "name": "CrypTool-Online",
+   "url": "https://www.cryptool.org/en/cto/",
+   "why": "Hands-on RSA and hashing",
+   "score": 26
+  },
+  {
+   "type": "reference",
+   "name": "Wikipedia: RSA (cryptosystem)",
+   "url": "https://en.wikipedia.org/wiki/RSA_(cryptosystem)",
+   "why": "Accurate worked example and security notes",
+   "score": 24
+  },
+  {
+   "type": "book",
+   "name": "A Graduate Course in Applied Cryptography",
+   "url": "https://toc.cryptobook.us/",
+   "why": "Free, rigorous; go deeper after the exam",
+   "score": 21
+  }
+ ],
+ "askPrompt": "Give me a 10-mark answer on RSA with key generation, encryption and decryption for p=7, q=13, and explain how a digital signature differs from a MAC.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

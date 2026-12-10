@@ -1,0 +1,298 @@
+{
+ "title": "Key management, Diffie-Hellman and PKI",
+ "simple": "Two people who have never met need a shared secret key, but anyone can listen to their messages.\nDiffie-Hellman (DH) lets them build the same secret by each mixing a private number into public values, without ever sending the secret.\nThe trick: raising to a power mod a prime is easy, but undoing it (the discrete logarithm) is hard.\nPlain DH has no identity check, so an attacker in the middle can run DH with both sides (man-in-the-middle).\nPKI fixes this: a trusted Certificate Authority (CA) signs a certificate that binds a name to a public key.\nYour browser trusts a few root CAs, and checks the chain of signatures down to the website's certificate.",
+ "analogy": "Paint mixing: both start with the same public yellow. Each adds a secret colour and swaps the mix. Each adds their secret again to what they got. Both end with the same brown, and nobody watching can un-mix the paint.",
+ "animation": [
+  {
+   "title": "Agree on public numbers",
+   "text": "A prime p and a generator g are public. Everyone, including the attacker, sees them.",
+   "math": "p = 23, g = 5",
+   "boxes": [
+    {
+     "label": "p",
+     "value": "23",
+     "hot": true
+    },
+    {
+     "label": "g",
+     "value": "5",
+     "hot": true
+    },
+    {
+     "label": "Alice secret a",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "Bob secret b",
+     "value": "?",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Pick secrets",
+   "text": "Each side picks a private number and never sends it.",
+   "math": "a = 6 (Alice),  b = 15 (Bob)",
+   "boxes": [
+    {
+     "label": "p",
+     "value": "23",
+     "hot": false
+    },
+    {
+     "label": "g",
+     "value": "5",
+     "hot": false
+    },
+    {
+     "label": "a",
+     "value": "6",
+     "hot": true
+    },
+    {
+     "label": "b",
+     "value": "15",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Send public values",
+   "text": "Each sends g raised to their secret, mod p.",
+   "math": "A = 5⁶ mod 23 = 8,   B = 5¹⁵ mod 23 = 19",
+   "boxes": [
+    {
+     "label": "a",
+     "value": "6",
+     "hot": false
+    },
+    {
+     "label": "b",
+     "value": "15",
+     "hot": false
+    },
+    {
+     "label": "A (sent)",
+     "value": "8",
+     "hot": true
+    },
+    {
+     "label": "B (sent)",
+     "value": "19",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Build the shared key",
+   "text": "Each raises what they received to their own secret. Both get gᵃᵇ mod p.",
+   "math": "Alice: 19⁶ mod 23 = 2;   Bob: 8¹⁵ mod 23 = 2",
+   "boxes": [
+    {
+     "label": "A",
+     "value": "8",
+     "hot": false
+    },
+    {
+     "label": "B",
+     "value": "19",
+     "hot": false
+    },
+    {
+     "label": "Alice's key",
+     "value": "2",
+     "hot": true
+    },
+    {
+     "label": "Bob's key",
+     "value": "2",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Man-in-the-middle",
+   "text": "Mallory swaps A and B for her own values and ends up sharing one key with Alice and another with Bob, relaying everything.",
+   "math": "Alice ↔ Mallory (k1),  Mallory ↔ Bob (k2)",
+   "boxes": [
+    {
+     "label": "Alice key",
+     "value": "k1",
+     "hot": true
+    },
+    {
+     "label": "Mallory",
+     "value": "k1 & k2",
+     "hot": true
+    },
+    {
+     "label": "Bob key",
+     "value": "k2",
+     "hot": true
+    },
+    {
+     "label": "authenticated?",
+     "value": "no",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "PKI fixes identity",
+   "text": "Bob's public key comes inside a certificate signed by a CA. Alice checks the CA's signature using the CA public key she already trusts.",
+   "math": "verify(CA_pub, cert) → Bob's name + Bob's public key",
+   "boxes": [
+    {
+     "label": "Root CA",
+     "value": "trusted in browser",
+     "hot": false
+    },
+    {
+     "label": "Intermediate CA",
+     "value": "signed by root",
+     "hot": false
+    },
+    {
+     "label": "bob.com cert",
+     "value": "signed by intermediate",
+     "hot": true
+    },
+    {
+     "label": "chain valid?",
+     "value": "yes",
+     "hot": true
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "Diffie Hellman key exchange explained paint mixing",
+  "why": "The colour-mixing explanation is the fastest way to get the idea."
+ },
+ "visual": {
+  "name": "CrypTool-Online",
+  "url": "https://www.cryptool.org/en/cto/",
+  "embeddable": false,
+  "why": "Try Diffie-Hellman with your own numbers."
+ },
+ "read": [
+  {
+   "book": "Atul Kahate, Cryptography and Network Security",
+   "section": "Key management: Diffie-Hellman, digital certificates, PKI, X.509",
+   "free": "Wikipedia: Diffie–Hellman key exchange; Public key infrastructure"
+  }
+ ],
+ "practice": {
+  "task": "Simulate DH with p=23, g=5 and random secrets; then simulate a man-in-the-middle and show Alice and Bob end with different keys.",
+  "language": "Python",
+  "code": "import random\np, g = 23, 5\na, b, m = random.randint(2, 21), random.randint(2, 21), random.randint(2, 21)\nA, B = pow(g, a, p), pow(g, b, p)\nprint(\"honest:\", pow(B, a, p), pow(A, b, p))      # equal\nM = pow(g, m, p)                                  # Mallory replaces A and B with M\nprint(\"alice key\", pow(M, a, p), \"bob key\", pow(M, b, p))\nprint(\"mallory has\", pow(A, m, p), pow(B, m, p))  # matches both\n",
+  "links": [
+   {
+    "name": "Python Tutor",
+    "url": "https://pythontutor.com/"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "p = 23, g = 5, a = 6. What does Alice send?",
+   "options": [
+    "6",
+    "8",
+    "2",
+    "19"
+   ],
+   "answer": 1,
+   "why": "5⁶ mod 23 = 8."
+  },
+  {
+   "q": "DH security rests on which hard problem?",
+   "options": [
+    "Integer factoring",
+    "Discrete logarithm",
+    "Hash collisions",
+    "Prime testing"
+   ],
+   "answer": 1,
+   "why": "Recovering a from gᵃ mod p is the discrete log problem."
+  },
+  {
+   "q": "What does plain DH NOT protect against?",
+   "options": [
+    "Eavesdropping",
+    "Man-in-the-middle",
+    "Replay of ciphertext only",
+    "Brute force on large p"
+   ],
+   "answer": 1,
+   "why": "DH has no authentication, so an active attacker can sit in the middle."
+  },
+  {
+   "q": "What does a CA sign in an X.509 certificate?",
+   "options": [
+    "The user's private key",
+    "The binding of identity to public key",
+    "The session key",
+    "The website's HTML"
+   ],
+   "answer": 1,
+   "why": "The certificate binds a subject name to a public key, signed by the CA."
+  },
+  {
+   "q": "Revoked certificates are checked with:",
+   "options": [
+    "DNS",
+    "CRL or OCSP",
+    "ARP",
+    "DHCP"
+   ],
+   "answer": 1,
+   "why": "Certificate Revocation Lists and OCSP report revoked certificates."
+  }
+ ],
+ "cards": [
+  {
+   "front": "DH steps",
+   "back": "Public p,g. A=gᵃ mod p, B=gᵇ mod p. Key = Bᵃ = Aᵇ = gᵃᵇ mod p."
+  },
+  {
+   "front": "Weakness of plain DH",
+   "back": "No authentication → man-in-the-middle."
+  },
+  {
+   "front": "What is PKI?",
+   "back": "CAs, certificates (X.509), registration authorities, revocation (CRL/OCSP) and trust chains that bind identities to public keys."
+  },
+  {
+   "front": "X.509 certificate key fields",
+   "back": "Version, serial, signature algorithm, issuer, validity, subject, subject public key, extensions, CA signature."
+  }
+ ],
+ "sources": [
+  {
+   "type": "reference",
+   "name": "Wikipedia: Diffie–Hellman key exchange",
+   "url": "https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange",
+   "why": "Clear worked example and MITM note",
+   "score": 24
+  },
+  {
+   "type": "reference",
+   "name": "Wikipedia: Public key infrastructure",
+   "url": "https://en.wikipedia.org/wiki/Public_key_infrastructure",
+   "why": "PKI components in one page",
+   "score": 21
+  },
+  {
+   "type": "visualiser",
+   "name": "CrypTool-Online",
+   "url": "https://www.cryptool.org/en/cto/",
+   "why": "Interactive",
+   "score": 24
+  }
+ ],
+ "askPrompt": "Explain Diffie-Hellman with p=29, g=2, a=5, b=7 step by step, then draw (in text) how a man-in-the-middle attack works and how certificates stop it.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

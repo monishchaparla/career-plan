@@ -1,0 +1,306 @@
+{
+ "title": "Two pointers and sliding window",
+ "simple": "Many array/string problems look like they need two nested loops (O(n²)). Two pointers often make them O(n).\nOpposite-ends pointers: on a SORTED array, start l at the left and r at the right. If the sum is too big, move r left; too small, move l right.\nEach step throws away one element for good, so it finishes in at most n steps.\nSliding window: two pointers moving the same direction that mark a window [l, r]. Grow r to include more; shrink l when the window breaks a rule.\nUse it for 'longest/shortest subarray or substring such that …'.\nPattern signal: contiguous subarray/substring + a condition you can update in O(1) when adding/removing one element.",
+ "analogy": "Finding two friends whose heights add to exactly 300 cm in a line sorted by height: start with the shortest and tallest; if too tall together, send the tallest away; if too short, send the shortest away.",
+ "animation": [
+  {
+   "title": "Pair sum in sorted array",
+   "text": "Find two numbers adding to 15.",
+   "math": "a = [1, 2, 4, 7, 11, 15], target = 15",
+   "boxes": [
+    {
+     "label": "l → a[0]",
+     "value": "1",
+     "hot": true
+    },
+    {
+     "label": "r → a[5]",
+     "value": "15",
+     "hot": true
+    },
+    {
+     "label": "sum",
+     "value": "16",
+     "hot": false
+    },
+    {
+     "label": "action",
+     "value": "sum > 15 → r−−",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Move r left",
+   "text": "16 was too big; anything with 15 and a bigger left value is bigger still, so drop 15.",
+   "math": "1 + 11 = 12",
+   "boxes": [
+    {
+     "label": "l → a[0]",
+     "value": "1",
+     "hot": false
+    },
+    {
+     "label": "r → a[4]",
+     "value": "11",
+     "hot": true
+    },
+    {
+     "label": "sum",
+     "value": "12",
+     "hot": true
+    },
+    {
+     "label": "action",
+     "value": "sum < 15 → l++",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Move l right",
+   "text": "12 is too small; 1 can't pair with anything ≤ 11 to make 15.",
+   "math": "2 + 11 = 13",
+   "boxes": [
+    {
+     "label": "l → a[1]",
+     "value": "2",
+     "hot": true
+    },
+    {
+     "label": "r → a[4]",
+     "value": "11",
+     "hot": false
+    },
+    {
+     "label": "sum",
+     "value": "13",
+     "hot": true
+    },
+    {
+     "label": "action",
+     "value": "l++",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Found",
+   "text": "4 + 11 = 15. Total steps ≤ n, so O(n) time, O(1) space.",
+   "math": "return (2, 4)",
+   "boxes": [
+    {
+     "label": "l → a[2]",
+     "value": "4",
+     "hot": true
+    },
+    {
+     "label": "r → a[4]",
+     "value": "11",
+     "hot": true
+    },
+    {
+     "label": "sum",
+     "value": "15",
+     "hot": true
+    },
+    {
+     "label": "found",
+     "value": "yes",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Sliding window: longest substring without repeats",
+   "text": "Grow r; if s[r] is already in the window, shrink from l until it isn't.",
+   "math": "s = \"abcabcbb\"",
+   "boxes": [
+    {
+     "label": "window",
+     "value": "abc",
+     "hot": true
+    },
+    {
+     "label": "l",
+     "value": "0",
+     "hot": false
+    },
+    {
+     "label": "r",
+     "value": "2",
+     "hot": false
+    },
+    {
+     "label": "best",
+     "value": "3",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Shrink on repeat",
+   "text": "r=3 brings 'a' again: move l past the old 'a'. Window stays valid and best stays 3.",
+   "math": "window \"bca\", l=1, r=3",
+   "boxes": [
+    {
+     "label": "window",
+     "value": "bca",
+     "hot": true
+    },
+    {
+     "label": "l",
+     "value": "1",
+     "hot": true
+    },
+    {
+     "label": "r",
+     "value": "3",
+     "hot": true
+    },
+    {
+     "label": "best",
+     "value": "3",
+     "hot": false
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "two pointers sliding window technique explained leetcode",
+  "why": "Pattern-level explanation you can reuse across dozens of problems."
+ },
+ "visual": {
+  "name": "Python Tutor",
+  "url": "https://pythontutor.com/",
+  "embeddable": false,
+  "why": "Paste the practice code and watch l and r move step by step."
+ },
+ "read": [
+  {
+   "book": "Striver A2Z DSA sheet",
+   "section": "Two pointers / sliding window",
+   "free": "Competitive Programmer's Handbook (cses.fi/book/book.pdf), two pointers method"
+  }
+ ],
+ "practice": {
+  "task": "Solve the three linked LeetCode problems in this order. Try each for 20 minutes before using hints in the DSA tab.",
+  "language": "Python",
+  "code": "def pair_sum(a, target):           # a is sorted\n    l, r = 0, len(a) - 1\n    while l < r:\n        s = a[l] + a[r]\n        if s == target: return l, r\n        if s < target: l += 1\n        else: r -= 1\n    return None\n\ndef longest_unique(s):\n    seen, l, best = {}, 0, 0\n    for r, ch in enumerate(s):\n        if ch in seen and seen[ch] >= l:\n            l = seen[ch] + 1\n        seen[ch] = r\n        best = max(best, r - l + 1)\n    return best\n\nprint(pair_sum([1, 2, 4, 7, 11, 15], 15))   # (2, 4)\nprint(longest_unique(\"abcabcbb\"))           # 3\n",
+  "links": [
+   {
+    "name": "Two Sum II (sorted)",
+    "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+   },
+   {
+    "name": "Longest Substring Without Repeating Characters",
+    "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+   },
+   {
+    "name": "Container With Most Water",
+    "url": "https://leetcode.com/problems/container-with-most-water/"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Opposite-end two pointers for pair sum need the array to be:",
+   "options": [
+    "Unique",
+    "Sorted",
+    "Positive",
+    "Even length"
+   ],
+   "answer": 1,
+   "why": "Sorting is what makes moving l or r safe."
+  },
+  {
+   "q": "Time complexity of pair sum with two pointers (already sorted):",
+   "options": [
+    "O(n²)",
+    "O(n log n)",
+    "O(n)",
+    "O(1)"
+   ],
+   "answer": 2,
+   "why": "Each step moves one pointer; at most n steps."
+  },
+  {
+   "q": "Longest substring without repeats of \"pwwkew\":",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "6"
+   ],
+   "answer": 1,
+   "why": "\"wke\" has length 3."
+  },
+  {
+   "q": "Sliding window fits best when the problem asks about:",
+   "options": [
+    "Any subsequence",
+    "Contiguous subarray/substring",
+    "Tree paths",
+    "Graph cycles"
+   ],
+   "answer": 1,
+   "why": "Windows are contiguous."
+  },
+  {
+   "q": "In a window, when do you move l?",
+   "options": [
+    "Every step",
+    "When the window breaks the rule",
+    "Never",
+    "Only at the end"
+   ],
+   "answer": 1,
+   "why": "Shrink until the window is valid again."
+  }
+ ],
+ "cards": [
+  {
+   "front": "Two pointers signal",
+   "back": "Sorted array + pair/triplet condition, or in-place partitioning. O(n) instead of O(n²)."
+  },
+  {
+   "front": "Sliding window signal",
+   "back": "Longest/shortest/count of contiguous subarray or substring satisfying a condition updatable in O(1)."
+  },
+  {
+   "front": "Sliding window template",
+   "back": "for r in range(n): add a[r]; while invalid: remove a[l]; l += 1; update answer."
+  },
+  {
+   "front": "3Sum idea",
+   "back": "Sort, fix i, run two pointers on the rest, skip duplicates. O(n²)."
+  }
+ ],
+ "sources": [
+  {
+   "type": "practice",
+   "name": "LeetCode: Two Sum II",
+   "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+   "why": "Canonical first problem",
+   "score": 26
+  },
+  {
+   "type": "book",
+   "name": "Competitive Programmer's Handbook",
+   "url": "https://cses.fi/book/book.pdf",
+   "why": "Free, precise",
+   "score": 23
+  },
+  {
+   "type": "visualiser",
+   "name": "Python Tutor",
+   "url": "https://pythontutor.com/",
+   "why": "Watch pointers move",
+   "score": 24
+  }
+ ],
+ "askPrompt": "Give me 5 more two-pointer / sliding-window problems in increasing difficulty, with only the key insight for each (no code).",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

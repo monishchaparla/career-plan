@@ -54,9 +54,14 @@ export function nextTopics(s: AppState, n: number): Next[] {
   return res;
 }
 
-// Calls Claude for one lesson, caches it and queues its flashcards for review.
-export async function generateLesson(r: Resolved): Promise<void> {
-  const j = await postJson<Lesson & { cards?: { front: string; back: string }[] }>("/api/lesson", { topic: r.title, subject: r.subject, unit: r.unit, book: r.book, track: r.track });
+// File name of a Claude-written lesson in public/lessons/, keyed by topic title so syllabus re-uploads keep matching.
+export const lessonSlug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+
+type LessonJson = Lesson & { cards?: { front: string; back: string }[] };
+// Uses the Claude-written lesson when one exists, else asks the free AI; caches it and queues its flashcards.
+export async function generateLesson(r: Resolved, opts: { fresh?: boolean } = {}): Promise<void> {
+  const pre = opts.fresh ? null : await fetch(`/lessons/${lessonSlug(r.title)}.json`).then((x) => (x.ok ? (x.json() as Promise<LessonJson>) : null)).catch(() => null);
+  const j = pre ?? await postJson<LessonJson>("/api/lesson", { topic: r.title, subject: r.subject, unit: r.unit, book: r.book, track: r.track });
   setState((d) => {
     d.lessons[r.id] = { ...j, topicId: r.id };
     (j.cards ?? []).forEach((c, i) => {

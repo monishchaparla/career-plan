@@ -1,5 +1,5 @@
 "use client";
-// Interactive parts of the lesson player: Claude animation steps and the recall quiz.
+// Interactive parts of the lesson player: animation steps and the recall quiz.
 import { useEffect, useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { setState, today, type Lesson } from "@/lib/store";

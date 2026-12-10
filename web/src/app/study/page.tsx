@@ -69,7 +69,7 @@ export default function StudyHome() {
             { href: "/study/review", t: "Review", s: `${due} due` },
             { href: "/study/sources", t: "Sources", s: "Best per subject" },
             { href: "/study/upload", t: "Upload syllabus", s: "Maps lessons" },
-            { href: "/ask", t: "Ask Claude", s: "Any doubt" },
+            { href: "/ask", t: "Ask AI", s: "Any doubt" },
           ].map((x) => (
             <Link key={x.href} href={x.href} className="flex min-h-11 flex-col justify-center rounded-2xl border border-line bg-card p-4">
               <span className="font-medium">{x.t}</span><span className="text-[13px] text-muted">{x.s}</span>

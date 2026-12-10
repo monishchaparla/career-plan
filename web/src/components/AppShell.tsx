@@ -56,7 +56,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {NAV.map((n) => (
           <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] ${active(n.href) ? "bg-soft font-semibold text-fg" : "text-muted hover:bg-soft"}`}>
-            <Icon d={n.icon} size={20} />{n.label === "Ask" ? "Ask Claude" : n.label}
+            <Icon d={n.icon} size={20} />{n.label === "Ask" ? "Ask AI" : n.label}
           </Link>
         ))}
         <div className="flex-1" />
@@ -67,7 +67,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       <nav aria-label="Main" className="md:hidden fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-card px-2 pb-[env(safe-area-inset-bottom)] h-20">
         {NAV.map((n) => n.href === "/ask" ? (
-          <Link key={n.href} href={n.href} aria-label="Ask Claude" aria-current={active(n.href) ? "page" : undefined}
+          <Link key={n.href} href={n.href} aria-label="Ask AI" aria-current={active(n.href) ? "page" : undefined}
             className="mx-1 h-14 w-14 rounded-2xl bg-inv text-inv-fg flex items-center justify-center"><Icon d={n.icon} size={24} /></Link>
         ) : (
           <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}

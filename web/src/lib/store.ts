@@ -18,7 +18,7 @@ export type Lesson = {
   practice: { task: string; code?: string; language?: string; links?: { name: string; url: string }[] };
   quiz: { q: string; options: string[]; answer: number; why: string }[];
   sources: { type: string; name: string; url: string; why: string; score: number }[];
-  askPrompt: string; generatedAt: string;
+  askPrompt: string; generatedAt: string; by?: string;
 };
 export type DsaProblem = { slug: string; title: string; difficulty?: string; status: "todo" | "trying" | "solved" | "revisit"; notes: string; tags?: string[]; content?: string; hints?: string[]; updated: string };
 export type Job = { title: string; company: string; url: string; deadline: string; status: string; score?: number; notes?: string; source?: string; appliedOn?: string; openedOn?: string };

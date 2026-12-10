@@ -1,0 +1,270 @@
+{
+ "title": "Virtualization: CPU, memory and I/O",
+ "simple": "Virtualization lets one physical machine run many virtual machines (VMs), each believing it owns the hardware.\nA hypervisor (VMM) sits between VMs and hardware. Type 1 runs on bare metal (Xen, ESXi, KVM); Type 2 runs on a host OS (VirtualBox).\nCPU: guest code runs directly on the CPU; privileged instructions trap to the hypervisor, which emulates them (trap-and-emulate). Intel VT-x / AMD-V add hardware support.\nMemory: guest 'physical' memory is itself virtual. Old way: shadow page tables. New way: hardware nested paging (EPT/NPT).\nI/O: full emulation (slow), para-virtual drivers like virtio (fast, guest knows it's virtual), or direct device passthrough (fastest).\nFull virtualization needs no guest changes; para-virtualization modifies the guest to call the hypervisor (hypercalls).",
+ "analogy": "A hostel warden (hypervisor) gives each student (VM) a 'private room'. Students do normal things alone, but anything risky like rewiring the electricity must go through the warden.",
+ "animation": [
+  {
+   "title": "Without virtualization",
+   "text": "One OS owns the hardware directly.",
+   "math": "App → OS → Hardware",
+   "boxes": [
+    {
+     "label": "Hardware",
+     "value": "1 machine",
+     "hot": false
+    },
+    {
+     "label": "OS",
+     "value": "1",
+     "hot": false
+    },
+    {
+     "label": "Apps",
+     "value": "many",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Add a hypervisor",
+   "text": "Type 1 hypervisor on bare metal hosts several guest OSes.",
+   "math": "VM1 | VM2 | VM3  →  Hypervisor  →  Hardware",
+   "boxes": [
+    {
+     "label": "Hypervisor",
+     "value": "Type 1 (KVM/Xen)",
+     "hot": true
+    },
+    {
+     "label": "VMs",
+     "value": "3",
+     "hot": true
+    },
+    {
+     "label": "Hardware",
+     "value": "shared",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "CPU: normal instruction",
+   "text": "User-level and most kernel instructions run directly on the CPU at full speed.",
+   "math": "add, mov, cmp → run natively",
+   "boxes": [
+    {
+     "label": "guest instr",
+     "value": "mov",
+     "hot": true
+    },
+    {
+     "label": "traps?",
+     "value": "no",
+     "hot": false
+    },
+    {
+     "label": "speed",
+     "value": "native",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "CPU: privileged instruction",
+   "text": "A privileged instruction traps to the hypervisor, which emulates it for that VM only.",
+   "math": "guest: cli / write CR3 → trap → VMM emulates → resume",
+   "boxes": [
+    {
+     "label": "guest instr",
+     "value": "write CR3",
+     "hot": true
+    },
+    {
+     "label": "traps?",
+     "value": "yes",
+     "hot": true
+    },
+    {
+     "label": "handled by",
+     "value": "hypervisor",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Memory: two-level translation",
+   "text": "Guest virtual → guest physical (guest page table) → host physical (hypervisor's table, EPT in hardware).",
+   "math": "GVA → GPA → HPA",
+   "boxes": [
+    {
+     "label": "GVA",
+     "value": "0x4000",
+     "hot": false
+    },
+    {
+     "label": "GPA",
+     "value": "0x9000",
+     "hot": true
+    },
+    {
+     "label": "HPA",
+     "value": "0x7F000",
+     "hot": true
+    },
+    {
+     "label": "done by",
+     "value": "MMU + EPT",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "I/O choices",
+   "text": "Emulated devices are slow; virtio uses shared queues; passthrough gives the VM a real device.",
+   "math": "emulation < para-virtual (virtio) < passthrough (SR-IOV)",
+   "boxes": [
+    {
+     "label": "emulated",
+     "value": "slow, any guest",
+     "hot": false
+    },
+    {
+     "label": "virtio",
+     "value": "fast, needs driver",
+     "hot": true
+    },
+    {
+     "label": "passthrough",
+     "value": "fastest, no sharing",
+     "hot": false
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "virtualization hypervisor type 1 type 2 trap and emulate explained",
+  "why": "Covers the exam favourites: hypervisor types and trap-and-emulate."
+ },
+ "visual": {
+  "name": "OSTEP (Operating Systems: Three Easy Pieces)",
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+  "embeddable": false,
+  "why": "Free chapters on address translation and the VMM appendix."
+ },
+ "read": [
+  {
+   "book": "Hwang, Fox, Dongarra - Distributed and Cloud Computing",
+   "section": "Ch. 3 Virtual machines and virtualization of clusters and data centers",
+   "free": "OSTEP (pages.cs.wisc.edu/~remzi/OSTEP/): address translation, paging, and the Virtual Machine Monitors appendix"
+  }
+ ],
+ "practice": {
+  "task": "Check whether hardware virtualization (VT-x/AMD-V) is on in your laptop, then install VirtualBox or use WSL2 and note which kind of virtualization each uses.",
+  "language": "Shell",
+  "code": "# Windows PowerShell: is hardware virtualization on?\nsysteminfo | findstr /i \"Virtualization Hyper-V\"\n# Linux: count CPU flags for Intel VT-x (vmx) or AMD-V (svm)\ngrep -Ec '(vmx|svm)' /proc/cpuinfo\n",
+  "links": [
+   {
+    "name": "VirtualBox",
+    "url": "https://www.virtualbox.org/"
+   },
+   {
+    "name": "KVM",
+    "url": "https://linux-kvm.org/"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "VMware ESXi and Xen are:",
+   "options": [
+    "Type 2 hypervisors",
+    "Type 1 hypervisors",
+    "Containers",
+    "Emulators only"
+   ],
+   "answer": 1,
+   "why": "They run directly on hardware."
+  },
+  {
+   "q": "Trap-and-emulate handles:",
+   "options": [
+    "All instructions",
+    "Privileged/sensitive instructions",
+    "Only I/O",
+    "Only memory reads"
+   ],
+   "answer": 1,
+   "why": "Only privileged instructions trap; the rest run natively."
+  },
+  {
+   "q": "Para-virtualization means:",
+   "options": [
+    "Guest OS is modified to make hypercalls",
+    "No hypervisor",
+    "Hardware is duplicated",
+    "Only Type 2"
+   ],
+   "answer": 0,
+   "why": "The guest knows it is virtual and cooperates."
+  },
+  {
+   "q": "EPT/NPT speeds up:",
+   "options": [
+    "Disk I/O",
+    "Memory address translation",
+    "Network",
+    "Boot time"
+   ],
+   "answer": 1,
+   "why": "Hardware walks both page-table levels, replacing shadow page tables."
+  },
+  {
+   "q": "Fastest I/O option for a VM:",
+   "options": [
+    "Full emulation",
+    "virtio",
+    "Device passthrough (SR-IOV)",
+    "Binary translation"
+   ],
+   "answer": 2,
+   "why": "The VM talks to real hardware directly."
+  }
+ ],
+ "cards": [
+  {
+   "front": "Type 1 vs Type 2 hypervisor",
+   "back": "Type 1: bare metal (Xen, ESXi, KVM). Type 2: on a host OS (VirtualBox, VMware Workstation)."
+  },
+  {
+   "front": "Full vs para vs hardware-assisted",
+   "back": "Full: unmodified guest (binary translation). Para: modified guest, hypercalls. HW-assisted: VT-x/AMD-V traps."
+  },
+  {
+   "front": "Memory virtualization",
+   "back": "GVA→GPA→HPA; shadow page tables (software) or EPT/NPT (hardware)."
+  },
+  {
+   "front": "I/O virtualization",
+   "back": "Emulation, para-virtual (virtio), direct passthrough (SR-IOV)."
+  }
+ ],
+ "sources": [
+  {
+   "type": "book",
+   "name": "OSTEP",
+   "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+   "why": "Free, very clear OS foundations",
+   "score": 25
+  },
+  {
+   "type": "reference",
+   "name": "Wikipedia: Hypervisor",
+   "url": "https://en.wikipedia.org/wiki/Hypervisor",
+   "why": "Types and examples",
+   "score": 19
+  }
+ ],
+ "askPrompt": "Write a 10-mark answer comparing full virtualization, para-virtualization and hardware-assisted virtualization, with a diagram in text for each.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

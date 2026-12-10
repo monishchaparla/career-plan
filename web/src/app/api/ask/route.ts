@@ -1,4 +1,4 @@
-import { STUDENT, streamText } from "@/lib/claude";
+import { STUDENT, streamText } from "@/lib/ai";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -17,5 +17,5 @@ You are their personal tutor inside their study app. Answer the doubt directly, 
   const ctx = body?.context ? String(body.context).slice(0, 12000) : "";
   const last = messages.length - 1;
   if (ctx && messages[last].role === "user") messages[last] = { role: "user", content: `<page_context>\n${ctx}\n</page_context>\n\n${messages[last].content}` };
-  return streamText({ system, messages, effort: "low" });
+  return streamText({ system, messages });
 }

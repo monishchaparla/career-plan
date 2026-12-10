@@ -1,0 +1,251 @@
+{
+ "title": "Design principles, design patterns and MVC",
+ "simple": "Design principles are rules of thumb that keep code easy to change. The big five are SOLID.\nS: one class, one reason to change. O: extend behaviour without editing old code. L: a subclass must work wherever its parent works.\nI: small focused interfaces. D: depend on interfaces, not concrete classes.\nDesign patterns are named, reusable solutions to common design problems (Gang of Four: creational, structural, behavioural).\nObserver is the one to know first: when a subject changes, it notifies all its listeners automatically.\nMVC splits an app into Model (data + rules), View (what you see) and Controller (handles input). The view observes the model.",
+ "analogy": "A restaurant: the kitchen is the Model (food and rules), the plate on your table is the View, the waiter is the Controller who takes your order to the kitchen. The kitchen doesn't care what the plate looks like.",
+ "animation": [
+  {
+   "title": "The problem",
+   "text": "One class reads input, stores the count and prints it. Any change (new UI, new rule) touches the same class.",
+   "math": "class CounterApp { read(); count++; print(); }",
+   "boxes": [
+    {
+     "label": "Input",
+     "value": "mixed",
+     "hot": true
+    },
+    {
+     "label": "Data",
+     "value": "mixed",
+     "hot": true
+    },
+    {
+     "label": "Display",
+     "value": "mixed",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Split into MVC",
+   "text": "Each concern gets its own class: single responsibility.",
+   "math": "Model: Counter   View: CounterView   Controller: CounterController",
+   "boxes": [
+    {
+     "label": "Model",
+     "value": "Counter",
+     "hot": true
+    },
+    {
+     "label": "View",
+     "value": "CounterView",
+     "hot": true
+    },
+    {
+     "label": "Controller",
+     "value": "CounterController",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "User clicks +",
+   "text": "The controller receives the event and calls the model. It does not touch the view.",
+   "math": "controller.onPlus() → model.increment()",
+   "boxes": [
+    {
+     "label": "Controller",
+     "value": "onPlus()",
+     "hot": true
+    },
+    {
+     "label": "Model.count",
+     "value": "0",
+     "hot": false
+    },
+    {
+     "label": "View shows",
+     "value": "0",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Model changes",
+   "text": "The model updates its state and notifies observers (Observer pattern).",
+   "math": "count = 1;  notifyAll()",
+   "boxes": [
+    {
+     "label": "Model.count",
+     "value": "1",
+     "hot": true
+    },
+    {
+     "label": "observers",
+     "value": "[CounterView]",
+     "hot": false
+    },
+    {
+     "label": "View shows",
+     "value": "0",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "View refreshes",
+   "text": "The view was registered as an observer, so it re-reads the model and redraws.",
+   "math": "view.update(model) → shows 1",
+   "boxes": [
+    {
+     "label": "Model.count",
+     "value": "1",
+     "hot": false
+    },
+    {
+     "label": "View shows",
+     "value": "1",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Add a second view",
+   "text": "Open/closed: add a LogView observer without editing Counter.",
+   "math": "model.addObserver(new LogView())",
+   "boxes": [
+    {
+     "label": "observers",
+     "value": "[CounterView, LogView]",
+     "hot": true
+    },
+    {
+     "label": "Counter edited?",
+     "value": "no",
+     "hot": true
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "MVC architecture explained with observer pattern",
+  "why": "Ties the architecture pattern to the design pattern underneath it."
+ },
+ "visual": {
+  "name": "Refactoring.Guru: Observer",
+  "url": "https://refactoring.guru/design-patterns/observer",
+  "embeddable": false,
+  "why": "Illustrated pattern catalogue with UML and code in Java."
+ },
+ "read": [
+  {
+   "book": "Lethbridge & Laganiere, Object-Oriented Software Engineering",
+   "section": "Ch. 6 Using design patterns; Ch. 9 Architecting and designing software (MVC)",
+   "free": "refactoring.guru/design-patterns (free online catalogue)"
+  }
+ ],
+ "practice": {
+  "task": "Implement the Observer pattern in Java: a Counter model with two observers (console view and a log view). Then draw the class diagram.",
+  "language": "Java",
+  "code": "import java.util.*;\n\ninterface Observer { void update(int value); }\n\nclass Counter {                       // Model\n    private int count = 0;\n    private final List<Observer> observers = new ArrayList<>();\n    void addObserver(Observer o) { observers.add(o); }\n    void increment() { count++; observers.forEach(o -> o.update(count)); }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Counter model = new Counter();\n        model.addObserver(v -> System.out.println(\"View shows \" + v));\n        model.addObserver(v -> System.out.println(\"Log: count changed to \" + v));\n        model.increment();            // Controller action\n        model.increment();\n    }\n}\n",
+  "links": [
+   {
+    "name": "Run Java online (Programiz)",
+    "url": "https://www.programiz.com/java-programming/online-compiler/"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which SOLID rule says 'extend without modifying'?",
+   "options": [
+    "Single responsibility",
+    "Open/closed",
+    "Liskov",
+    "Dependency inversion"
+   ],
+   "answer": 1,
+   "why": "Open for extension, closed for modification."
+  },
+  {
+   "q": "Observer belongs to which GoF category?",
+   "options": [
+    "Creational",
+    "Structural",
+    "Behavioural",
+    "Architectural"
+   ],
+   "answer": 2,
+   "why": "It defines how objects communicate."
+  },
+  {
+   "q": "In MVC, who handles a button click?",
+   "options": [
+    "Model",
+    "View",
+    "Controller",
+    "Database"
+   ],
+   "answer": 2,
+   "why": "The controller interprets input and calls the model."
+  },
+  {
+   "q": "Singleton is a … pattern.",
+   "options": [
+    "Creational",
+    "Structural",
+    "Behavioural",
+    "Concurrency"
+   ],
+   "answer": 0,
+   "why": "It controls object creation."
+  },
+  {
+   "q": "High cohesion and low coupling means:",
+   "options": [
+    "Classes do one thing and depend little on each other",
+    "Many global variables",
+    "One big class",
+    "Deep inheritance"
+   ],
+   "answer": 0,
+   "why": "Focused classes with few dependencies are easy to change."
+  }
+ ],
+ "cards": [
+  {
+   "front": "SOLID",
+   "back": "Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion"
+  },
+  {
+   "front": "GoF categories",
+   "back": "Creational (Singleton, Factory, Builder), Structural (Adapter, Facade, Composite), Behavioural (Observer, Strategy, Command)"
+  },
+  {
+   "front": "MVC roles",
+   "back": "Model: data + rules. View: display. Controller: input → model calls. View observes model."
+  },
+  {
+   "front": "Observer pattern",
+   "back": "Subject keeps a list of observers and calls update() on each when its state changes."
+  }
+ ],
+ "sources": [
+  {
+   "type": "reference",
+   "name": "Refactoring.Guru design patterns",
+   "url": "https://refactoring.guru/design-patterns",
+   "why": "Clear diagrams and Java code",
+   "score": 28
+  },
+  {
+   "type": "reference",
+   "name": "Wikipedia: Model–view–controller",
+   "url": "https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93controller",
+   "why": "History and variants",
+   "score": 19
+  }
+ ],
+ "askPrompt": "Give a 10-mark answer on MVC with a class diagram in text, and show which SOLID principles it follows. Then compare Strategy and State patterns.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

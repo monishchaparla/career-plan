@@ -1,0 +1,282 @@
+{
+ "title": "Decision trees and assessing classifiers",
+ "simple": "A decision tree asks yes/no questions about features, one at a time, until it reaches a leaf with a class label.\nAt each node it picks the question that makes the children most 'pure' (mostly one class).\nImpurity is measured with entropy (or Gini). Information gain = parent entropy − weighted child entropy. Pick the split with the highest gain.\nDeep trees memorise noise (overfitting), so we limit depth or prune.\nTo judge any classifier, use a confusion matrix: TP, FP, FN, TN.\nAccuracy can lie on imbalanced data; use precision, recall, F1 and ROC/AUC, and always test on data the model never saw (cross-validation).",
+ "analogy": "The game '20 questions': a good first question ('Is it alive?') splits the possibilities in half; a bad one ('Is it a blue whale?') tells you almost nothing.",
+ "animation": [
+  {
+   "title": "Start impure",
+   "text": "8 samples: 4 Yes, 4 No. Maximum uncertainty.",
+   "math": "H = −(½log₂½ + ½log₂½) = 1.0",
+   "boxes": [
+    {
+     "label": "Yes",
+     "value": "4",
+     "hot": false
+    },
+    {
+     "label": "No",
+     "value": "4",
+     "hot": false
+    },
+    {
+     "label": "Entropy",
+     "value": "1.0",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Try split A",
+   "text": "Split A gives two mixed children: (3 Yes, 1 No) and (1 Yes, 3 No).",
+   "math": "H(child) = −(¾log₂¾ + ¼log₂¼) ≈ 0.811",
+   "boxes": [
+    {
+     "label": "left",
+     "value": "3Y 1N",
+     "hot": false
+    },
+    {
+     "label": "right",
+     "value": "1Y 3N",
+     "hot": false
+    },
+    {
+     "label": "H left",
+     "value": "0.811",
+     "hot": true
+    },
+    {
+     "label": "H right",
+     "value": "0.811",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Gain of split A",
+   "text": "Weighted child entropy is 0.811, so gain is small.",
+   "math": "Gain = 1.0 − (4/8·0.811 + 4/8·0.811) = 0.189",
+   "boxes": [
+    {
+     "label": "Gain A",
+     "value": "0.189",
+     "hot": true
+    },
+    {
+     "label": "Gain B",
+     "value": "?",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Try split B",
+   "text": "Split B separates the classes perfectly: (4 Yes, 0 No) and (0 Yes, 4 No).",
+   "math": "Gain = 1.0 − 0 = 1.0  →  choose B",
+   "boxes": [
+    {
+     "label": "Gain A",
+     "value": "0.189",
+     "hot": false
+    },
+    {
+     "label": "Gain B",
+     "value": "1.0",
+     "hot": true
+    },
+    {
+     "label": "chosen",
+     "value": "B",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Confusion matrix",
+   "text": "Test the tree on 100 unseen samples.",
+   "math": "TP=40  FP=10  FN=20  TN=30",
+   "boxes": [
+    {
+     "label": "TP",
+     "value": "40",
+     "hot": true
+    },
+    {
+     "label": "FP",
+     "value": "10",
+     "hot": true
+    },
+    {
+     "label": "FN",
+     "value": "20",
+     "hot": true
+    },
+    {
+     "label": "TN",
+     "value": "30",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Metrics",
+   "text": "Each metric answers a different question.",
+   "math": "Acc = 70/100 = 0.70;  Precision = 40/50 = 0.80;  Recall = 40/60 ≈ 0.67;  F1 ≈ 0.73",
+   "boxes": [
+    {
+     "label": "Accuracy",
+     "value": "0.7",
+     "hot": false
+    },
+    {
+     "label": "Precision",
+     "value": "0.8",
+     "hot": true
+    },
+    {
+     "label": "Recall",
+     "value": "0.67",
+     "hot": true
+    },
+    {
+     "label": "F1",
+     "value": "0.73",
+     "hot": true
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "decision tree entropy information gain example",
+  "why": "Watch one full gain calculation before trying exam problems."
+ },
+ "visual": {
+  "name": "MLU-Explain: Decision Trees",
+  "url": "https://mlu-explain.github.io/decision-tree/",
+  "embeddable": false,
+  "why": "Scroll-driven animated explanation from Amazon's ML University."
+ },
+ "read": [
+  {
+   "book": "Alpaydin, Introduction to Machine Learning (3e)",
+   "section": "Ch. 9 Decision Trees; Ch. 19 Design and Analysis of ML Experiments",
+   "free": "An Introduction to Statistical Learning (statlearning.com), Ch. 8 Tree-based methods"
+  }
+ ],
+ "practice": {
+  "task": "Write entropy and information gain functions; check the two splits from the animation; then compute precision/recall/F1 from a confusion matrix.",
+  "language": "Python",
+  "code": "from math import log2\n\ndef H(*counts):\n    n = sum(counts)\n    return -sum(c / n * log2(c / n) for c in counts if c)\n\ndef gain(parent, children):\n    n = sum(parent)\n    return H(*parent) - sum(sum(c) / n * H(*c) for c in children)\n\nprint(round(gain((4, 4), [(3, 1), (1, 3)]), 3))   # 0.189\nprint(gain((4, 4), [(4, 0), (0, 4)]))             # 1.0\nTP, FP, FN, TN = 40, 10, 20, 30\np, r = TP / (TP + FP), TP / (TP + FN)\nprint(p, round(r, 2), round(2 * p * r / (p + r), 2))\n",
+  "links": [
+   {
+    "name": "scikit-learn decision trees",
+    "url": "https://scikit-learn.org/stable/modules/tree.html"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Entropy of a node with 4 Yes and 4 No:",
+   "options": [
+    "0",
+    "0.5",
+    "1",
+    "2"
+   ],
+   "answer": 2,
+   "why": "Even split of two classes has entropy 1 bit."
+  },
+  {
+   "q": "Which split does ID3 choose?",
+   "options": [
+    "Lowest gain",
+    "Highest information gain",
+    "Most children",
+    "Random"
+   ],
+   "answer": 1,
+   "why": "ID3 picks the attribute with the highest gain."
+  },
+  {
+   "q": "TP=40, FP=10. Precision?",
+   "options": [
+    "0.67",
+    "0.80",
+    "0.70",
+    "0.40"
+   ],
+   "answer": 1,
+   "why": "40 / (40+10) = 0.8."
+  },
+  {
+   "q": "Disease test where missing a sick patient is worst: maximise",
+   "options": [
+    "Precision",
+    "Recall",
+    "Accuracy",
+    "Specificity"
+   ],
+   "answer": 1,
+   "why": "Recall counts how many actual positives you caught."
+  },
+  {
+   "q": "Fix for an overfitting tree:",
+   "options": [
+    "Grow deeper",
+    "Pruning / max depth",
+    "Remove test set",
+    "Use more features"
+   ],
+   "answer": 1,
+   "why": "Limiting depth or pruning removes noise-fitting branches."
+  }
+ ],
+ "cards": [
+  {
+   "front": "Information gain",
+   "back": "Gain = H(parent) − Σ (nᵢ/n)·H(childᵢ)"
+  },
+  {
+   "front": "Entropy",
+   "back": "H = −Σ pᵢ log₂ pᵢ; 0 = pure, 1 = 50/50 (two classes)"
+  },
+  {
+   "front": "Precision / Recall",
+   "back": "Precision = TP/(TP+FP). Recall = TP/(TP+FN)."
+  },
+  {
+   "front": "F1",
+   "back": "2PR/(P+R), harmonic mean of precision and recall"
+  },
+  {
+   "front": "k-fold cross-validation",
+   "back": "Split data into k parts; train on k−1, test on 1; repeat k times; average."
+  }
+ ],
+ "sources": [
+  {
+   "type": "visualiser",
+   "name": "MLU-Explain: Decision Trees",
+   "url": "https://mlu-explain.github.io/decision-tree/",
+   "why": "Animated, beginner friendly",
+   "score": 28
+  },
+  {
+   "type": "book",
+   "name": "An Introduction to Statistical Learning",
+   "url": "https://www.statlearning.com/",
+   "why": "Free textbook chapter on trees",
+   "score": 24
+  },
+  {
+   "type": "visualiser",
+   "name": "MLU-Explain: Precision & Recall",
+   "url": "https://mlu-explain.github.io/precision-recall/",
+   "why": "Interactive metric intuition",
+   "score": 25
+  }
+ ],
+ "askPrompt": "Build the full ID3 tree by hand for the classic 14-row PlayTennis dataset, showing the gain for every attribute at the root.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

@@ -86,7 +86,7 @@ export default function Home() {
           <Button onClick={() => mutate((l) => l.food.push({ name: "Quick protein", kcal: 80, protein: 20 }))} className="text-left">+20 g protein<span className="block text-xs font-normal text-muted">{eaten} / {t.protein} g today</span></Button>
           <Button onClick={() => mutate((l) => { l.water = (l.water ?? 0) + 250; })} className="text-left">+250 ml water<span className="block text-xs font-normal text-muted">{log.water ?? 0} ml today</span></Button>
           <LinkButton href="/study/review" className="!justify-start">Review · {dueCards} due</LinkButton>
-          <LinkButton href="/ask" className="!justify-start">Ask Claude</LinkButton>
+          <LinkButton href="/ask" className="!justify-start">Ask AI</LinkButton>
         </div>
       </div>
 

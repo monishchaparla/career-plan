@@ -28,13 +28,13 @@ export default function LessonPage() {
   const lesson = state.lessons[r.id];
   const done = !!state.progress[r.doneKey];
 
-  async function gen() {
+  async function gen(fresh = false) {
     if (!r) return;
     setBusy(true); setErr("");
-    try { await generateLesson(r); } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); }
+    try { await generateLesson(r, { fresh }); } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); }
     setBusy(false);
   }
-  const regen = () => { if (confirm("Regenerate this lesson? The current one is replaced.")) gen(); };
+  const regen = () => { if (confirm("Regenerate this lesson? The current one is replaced by a new AI-written one.")) gen(true); };
 
   const header = <PageHeader title={r.title} sub={`${r.subject} · ${r.unit}`} back={r.back} />;
   if (!lesson) {
@@ -42,9 +42,9 @@ export default function LessonPage() {
       <div>
         {header}
         <Card className="text-center">
-          <p className="text-sm text-muted">Claude writes a lesson with an animation, video pick, practice and quiz for this topic.</p>
-          <Button variant="primary" className="mt-3 w-full" onClick={gen} disabled={busy}>{busy ? "Writing lesson… (up to a minute)" : "Generate lesson with Claude"}</Button>
-          {err && <p className="mt-3 text-sm text-bad" role="alert">{err} <button type="button" className="underline" onClick={gen}>Retry</button></p>}
+          <p className="text-sm text-muted">Lessons written by Claude load instantly. For topics not written yet, the free AI (Gemini) writes one with an animation, video pick, practice and quiz.</p>
+          <Button variant="primary" className="mt-3 w-full" onClick={() => gen()} disabled={busy}>{busy ? "Writing lesson… (up to a minute)" : "Get lesson"}</Button>
+          {err && <p className="mt-3 text-sm text-bad" role="alert">{err} <button type="button" className="underline" onClick={() => gen()}>Retry</button></p>}
         </Card>
       </div>
     );
@@ -70,6 +70,7 @@ export default function LessonPage() {
   return (
     <div>
       {header}
+      {lesson.by && <p className="-mt-2 mb-3 text-xs text-muted">Written by {lesson.by}</p>}
       <div role="tablist" aria-label="Lesson sections" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {TABS.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { location.hash = t; }}
@@ -149,7 +150,7 @@ export default function LessonPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Link href={askHref} className="inline-flex min-h-11 items-center rounded-xl border border-line bg-card px-4 text-[15px] font-medium">Ask Claude about this</Link>
+        <Link href={askHref} className="inline-flex min-h-11 items-center rounded-xl border border-line bg-card px-4 text-[15px] font-medium">Ask AI about this</Link>
         {!done && <Button onClick={markDone}>Mark topic done</Button>}
         {done && <Chip tone="ok">Done</Chip>}
         <Button variant="ghost" onClick={regen} disabled={busy}>{busy ? "Regenerating…" : "Regenerate"}</Button>

@@ -1,4 +1,4 @@
-import { STUDENT, streamText } from "@/lib/claude";
+import { STUDENT, streamText } from "@/lib/ai";
 
 // Graded DSA help: level 1 = nudge, 2 = approach, 3 = pseudocode, 4 = full solution with explanation.
 export async function POST(req: Request) {
@@ -13,5 +13,5 @@ export async function POST(req: Request) {
   } as const;
   const system = `${STUDENT}\nYou are a patient DSA coach. The student solves on LeetCode themselves; you only coach.`;
   const user = `Problem: ${b.title}\n\n${(b.content ?? "").slice(0, 8000)}\n\n${b.attempt ? `My attempt / where I'm stuck:\n${b.attempt.slice(0, 6000)}\n\n` : ""}${asks[level as 1 | 2 | 3 | 4]}`;
-  return streamText({ system, messages: [{ role: "user", content: user }], effort: level >= 3 ? "medium" : "low" });
+  return streamText({ system, messages: [{ role: "user", content: user }] });
 }

@@ -46,11 +46,11 @@ export default function Upload() {
     <div>
       <PageHeader title="Upload syllabus" sub="PDF or image of the syllabus, timetable or exam calendar" back={{ href: "/study", label: "Study" }} />
       <Card>
-        <p className="text-sm text-muted">Claude reads the file and maps every unit into topics. A lesson with animation, video, practice and quiz is then generated per topic from the new map.</p>
+        <p className="text-sm text-muted">The AI reads the file and maps every unit into topics. A lesson with animation, video, practice and quiz is then generated per topic from the new map.</p>
         <div className="mt-3 flex flex-col gap-3">
           <Field label="File (PDF, PNG, JPG, WEBP, max 30 MB)"><input type="file" accept="application/pdf,image/*" className={inputCls} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
           <Field label="Semester"><input className={inputCls} value={sem} onChange={(e) => setSem(e.target.value)} /></Field>
-          <Button variant="primary" onClick={read} disabled={!file || busy}>{busy ? "Reading… (up to a minute)" : "Read with Claude"}</Button>
+          <Button variant="primary" onClick={read} disabled={!file || busy}>{busy ? "Reading… (up to a minute)" : "Read syllabus"}</Button>
           {err && <p className="text-sm text-bad" role="alert">{err} <button type="button" className="underline" onClick={read}>Retry</button></p>}
         </div>
       </Card>

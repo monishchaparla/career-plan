@@ -1,0 +1,325 @@
+{
+ "title": "Clustering: k-means and EM",
+ "simple": "Clustering groups unlabelled data so that points in the same group are close and groups are far apart.\nk-means: pick k centres, give each point to its nearest centre, move each centre to the mean of its points, repeat until nothing moves.\nIt always stops, but the answer depends on the starting centres, so run it several times (or use k-means++ starts).\nEM (Expectation-Maximisation) is the 'soft' version: each point belongs to every cluster with a probability.\nE-step: compute those probabilities. M-step: update each cluster's mean, spread and weight using them. Repeat.\nk-means is EM with hard 0/1 memberships and equal round clusters.",
+ "analogy": "Opening k tea stalls in a hostel campus: each student walks to the nearest stall, then each stall moves to the middle of its customers. Repeat until no stall moves.",
+ "animation": [
+  {
+   "title": "Data and k",
+   "text": "Six points on a line, k = 2. Start centres at the first two points (bad on purpose).",
+   "math": "x = [1, 2, 3, 10, 11, 12],  c₁ = 1,  c₂ = 2",
+   "boxes": [
+    {
+     "label": "c₁",
+     "value": "1",
+     "hot": true
+    },
+    {
+     "label": "c₂",
+     "value": "2",
+     "hot": true
+    },
+    {
+     "label": "cluster 1",
+     "value": "?",
+     "hot": false
+    },
+    {
+     "label": "cluster 2",
+     "value": "?",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Assign (step 1)",
+   "text": "Each point joins its nearest centre.",
+   "math": "1→c₁;  2,3,10,11,12→c₂",
+   "boxes": [
+    {
+     "label": "c₁",
+     "value": "1",
+     "hot": false
+    },
+    {
+     "label": "c₂",
+     "value": "2",
+     "hot": false
+    },
+    {
+     "label": "cluster 1",
+     "value": "{1}",
+     "hot": true
+    },
+    {
+     "label": "cluster 2",
+     "value": "{2,3,10,11,12}",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Update (step 1)",
+   "text": "Move each centre to the mean of its cluster.",
+   "math": "c₁ = 1,  c₂ = (2+3+10+11+12)/5 = 7.6",
+   "boxes": [
+    {
+     "label": "c₁",
+     "value": "1",
+     "hot": false
+    },
+    {
+     "label": "c₂",
+     "value": "7.6",
+     "hot": true
+    },
+    {
+     "label": "cluster 1",
+     "value": "{1}",
+     "hot": false
+    },
+    {
+     "label": "cluster 2",
+     "value": "{2,3,10,11,12}",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Assign (step 2)",
+   "text": "2 and 3 are now closer to c₁.",
+   "math": "|2−1|=1 < |2−7.6|=5.6",
+   "boxes": [
+    {
+     "label": "c₁",
+     "value": "1",
+     "hot": false
+    },
+    {
+     "label": "c₂",
+     "value": "7.6",
+     "hot": false
+    },
+    {
+     "label": "cluster 1",
+     "value": "{1,2,3}",
+     "hot": true
+    },
+    {
+     "label": "cluster 2",
+     "value": "{10,11,12}",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Update (step 2)",
+   "text": "Recompute means.",
+   "math": "c₁ = 2,  c₂ = 11",
+   "boxes": [
+    {
+     "label": "c₁",
+     "value": "2",
+     "hot": true
+    },
+    {
+     "label": "c₂",
+     "value": "11",
+     "hot": true
+    },
+    {
+     "label": "cluster 1",
+     "value": "{1,2,3}",
+     "hot": false
+    },
+    {
+     "label": "cluster 2",
+     "value": "{10,11,12}",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "Converged",
+   "text": "Assignments no longer change, so stop. Objective (sum of squared distances) = 4.",
+   "math": "SSE = (1+0+1) + (1+0+1) = 4",
+   "boxes": [
+    {
+     "label": "c₁",
+     "value": "2",
+     "hot": false
+    },
+    {
+     "label": "c₂",
+     "value": "11",
+     "hot": false
+    },
+    {
+     "label": "SSE",
+     "value": "4",
+     "hot": true
+    },
+    {
+     "label": "changed?",
+     "value": "no",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "EM: soft version",
+   "text": "EM gives point 3 a probability for each cluster instead of a hard label, then weights the means by those probabilities.",
+   "math": "E: γ(3,1)=P(cluster 1 | x=3)  ≈ 0.99;  M: μ₁ = Σγᵢxᵢ / Σγᵢ",
+   "boxes": [
+    {
+     "label": "γ(3, c₁)",
+     "value": "≈0.99",
+     "hot": true
+    },
+    {
+     "label": "γ(3, c₂)",
+     "value": "≈0.01",
+     "hot": true
+    },
+    {
+     "label": "μ₁",
+     "value": "weighted mean",
+     "hot": false
+    },
+    {
+     "label": "σ, π",
+     "value": "also updated",
+     "hot": false
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "k-means clustering algorithm explained step by step",
+  "why": "Seeing centres move each iteration makes the algorithm obvious."
+ },
+ "visual": {
+  "name": "Visualizing K-Means (Naftali Harris)",
+  "url": "https://www.naftaliharris.com/blog/visualizing-k-means-clustering/",
+  "embeddable": false,
+  "why": "Click to place centres and step through iterations yourself."
+ },
+ "read": [
+  {
+   "book": "Alpaydin, Introduction to Machine Learning (3e)",
+   "section": "Ch. 7 Clustering: k-means, Expectation-Maximization",
+   "free": "James et al., An Introduction to Statistical Learning (statlearning.com), Ch. 12 Unsupervised learning"
+  }
+ ],
+ "practice": {
+  "task": "Write k-means from scratch for 1-D data and check it against the worked example; then try 3 different starts.",
+  "language": "Python",
+  "code": "def kmeans(xs, cs, iters=10):\n    for _ in range(iters):\n        groups = [[] for _ in cs]\n        for x in xs:\n            groups[min(range(len(cs)), key=lambda i: abs(x - cs[i]))].append(x)\n        new = [sum(g) / len(g) if g else c for g, c in zip(groups, cs)]\n        if new == cs:\n            break\n        cs = new\n    return cs, groups\n\nprint(kmeans([1, 2, 3, 10, 11, 12], [1, 2]))   # ([2.0, 11.0], [[1, 2, 3], [10, 11, 12]])\n",
+  "links": [
+   {
+    "name": "scikit-learn KMeans docs",
+    "url": "https://scikit-learn.org/stable/modules/clustering.html#k-means"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "k-means minimises:",
+   "options": [
+    "Number of clusters",
+    "Sum of squared distances to assigned centres",
+    "Maximum distance",
+    "Entropy"
+   ],
+   "answer": 1,
+   "why": "The objective is within-cluster sum of squares."
+  },
+  {
+   "q": "Why run k-means several times?",
+   "options": [
+    "It is random and may hit a local minimum",
+    "It never converges",
+    "To change k",
+    "To label data"
+   ],
+   "answer": 0,
+   "why": "Different starts can converge to different local minima."
+  },
+  {
+   "q": "In EM, the E-step computes:",
+   "options": [
+    "New means",
+    "Responsibilities (membership probabilities)",
+    "The number of clusters",
+    "The loss gradient"
+   ],
+   "answer": 1,
+   "why": "E-step = expected memberships given current parameters."
+  },
+  {
+   "q": "Centres 1 and 7.6: which cluster does x = 3 join?",
+   "options": [
+    "1",
+    "2",
+    "both",
+    "neither"
+   ],
+   "answer": 0,
+   "why": "|3−1| = 2 < |3−7.6| = 4.6."
+  },
+  {
+   "q": "A common way to choose k:",
+   "options": [
+    "Elbow method on SSE",
+    "Always 2",
+    "Number of features",
+    "Learning rate"
+   ],
+   "answer": 0,
+   "why": "Plot SSE vs k and pick the bend (or use silhouette)."
+  }
+ ],
+ "cards": [
+  {
+   "front": "k-means loop",
+   "back": "Assign each point to nearest centre → move centres to means → repeat until no change."
+  },
+  {
+   "front": "k-means vs EM (GMM)",
+   "back": "Hard vs soft membership; k-means = EM with equal spherical clusters and 0/1 responsibilities."
+  },
+  {
+   "front": "EM steps",
+   "back": "E: compute responsibilities γ. M: update μ, Σ, π using γ. Likelihood never decreases."
+  },
+  {
+   "front": "Choosing k",
+   "back": "Elbow on SSE, silhouette score, or domain knowledge."
+  }
+ ],
+ "sources": [
+  {
+   "type": "visualiser",
+   "name": "Visualizing K-Means",
+   "url": "https://www.naftaliharris.com/blog/visualizing-k-means-clustering/",
+   "why": "Best interactive demo",
+   "score": 27
+  },
+  {
+   "type": "book",
+   "name": "An Introduction to Statistical Learning",
+   "url": "https://www.statlearning.com/",
+   "why": "Free, beginner friendly",
+   "score": 24
+  },
+  {
+   "type": "docs",
+   "name": "scikit-learn clustering",
+   "url": "https://scikit-learn.org/stable/modules/clustering.html",
+   "why": "What you use in practice",
+   "score": 22
+  }
+ ],
+ "askPrompt": "Run one full EM iteration by hand for a 2-component 1-D Gaussian mixture on x = [1, 2, 3, 10, 11, 12] with μ₁=1, μ₂=12, σ=1, equal weights.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

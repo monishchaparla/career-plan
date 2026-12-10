@@ -1,0 +1,271 @@
+{
+ "title": "RTOS tasks and semaphores",
+ "simple": "An RTOS runs several tasks and always gives the CPU to the highest-priority task that is ready.\nEach task is in one state: Running, Ready (waiting for CPU) or Blocked (waiting for an event, delay or semaphore).\nWhen two tasks share data, a task can be interrupted half-way through an update, leaving the data broken (shared-data problem).\nA semaphore is a token: take it before touching shared data, give it back after. If it's taken, you block until it's free.\nBinary semaphores protect one resource; counting semaphores track N identical resources; they are also used to signal between tasks.\nDanger: priority inversion (a low task holds the semaphore, a medium task starves it, a high task waits). Fix: priority inheritance (mutex).",
+ "analogy": "One washroom key at the hostel reception. Whoever takes the key uses the washroom; others wait in line. Forget to return the key and everyone is stuck (deadlock).",
+ "animation": [
+  {
+   "title": "Two tasks, shared data",
+   "text": "TaskH (high priority) and TaskL (low) both update the shared temperature record.",
+   "math": "shared: temp = {hi: 30, lo: 20}",
+   "boxes": [
+    {
+     "label": "TaskH",
+     "value": "Blocked (waiting 10 ms)",
+     "hot": false
+    },
+    {
+     "label": "TaskL",
+     "value": "Running",
+     "hot": true
+    },
+    {
+     "label": "semaphore",
+     "value": "free (1)",
+     "hot": false
+    },
+    {
+     "label": "temp",
+     "value": "30/20",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "TaskL takes the semaphore",
+   "text": "Before writing, TaskL takes the token.",
+   "math": "takeSemaphore(sem) → 1 → 0",
+   "boxes": [
+    {
+     "label": "TaskL",
+     "value": "Running, holds sem",
+     "hot": true
+    },
+    {
+     "label": "semaphore",
+     "value": "taken (0)",
+     "hot": true
+    },
+    {
+     "label": "temp",
+     "value": "writing hi=35…",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "TaskH wakes up",
+   "text": "TaskH's delay ends. Higher priority, so the RTOS switches to it immediately.",
+   "math": "scheduler: TaskH ready → preempt TaskL",
+   "boxes": [
+    {
+     "label": "TaskH",
+     "value": "Running",
+     "hot": true
+    },
+    {
+     "label": "TaskL",
+     "value": "Ready (preempted)",
+     "hot": true
+    },
+    {
+     "label": "semaphore",
+     "value": "taken (0)",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "TaskH blocks on the semaphore",
+   "text": "TaskH tries to take it, but it is taken, so TaskH blocks. The half-written record stays safe.",
+   "math": "takeSemaphore(sem) → blocked",
+   "boxes": [
+    {
+     "label": "TaskH",
+     "value": "Blocked on sem",
+     "hot": true
+    },
+    {
+     "label": "TaskL",
+     "value": "Running",
+     "hot": true
+    },
+    {
+     "label": "semaphore",
+     "value": "taken (0)",
+     "hot": false
+    }
+   ]
+  },
+  {
+   "title": "TaskL gives it back",
+   "text": "TaskL finishes writing and releases the semaphore. TaskH unblocks and preempts at once.",
+   "math": "giveSemaphore(sem) → TaskH Ready → Running",
+   "boxes": [
+    {
+     "label": "TaskL",
+     "value": "Ready",
+     "hot": false
+    },
+    {
+     "label": "TaskH",
+     "value": "Running, holds sem",
+     "hot": true
+    },
+    {
+     "label": "temp",
+     "value": "35/20 (consistent)",
+     "hot": true
+    }
+   ]
+  },
+  {
+   "title": "Priority inversion",
+   "text": "If a medium task runs while TaskL holds the semaphore, TaskH waits for the medium task too. A mutex with priority inheritance boosts TaskL to high priority to fix it.",
+   "math": "L holds sem; M preempts L; H waits on L → fix: L inherits H's priority",
+   "boxes": [
+    {
+     "label": "TaskH",
+     "value": "waiting",
+     "hot": true
+    },
+    {
+     "label": "TaskM",
+     "value": "Running (bad)",
+     "hot": true
+    },
+    {
+     "label": "TaskL",
+     "value": "stuck",
+     "hot": true
+    },
+    {
+     "label": "fix",
+     "value": "priority inheritance",
+     "hot": true
+    }
+   ]
+  }
+ ],
+ "video": {
+  "query": "RTOS semaphore mutex priority inversion explained",
+  "why": "Short clips on semaphores and priority inversion cover the exam questions."
+ },
+ "visual": {
+  "name": "FreeRTOS documentation",
+  "url": "https://www.freertos.org/",
+  "embeddable": false,
+  "why": "Real RTOS API for tasks, semaphores and mutexes; free book 'Mastering the FreeRTOS Real Time Kernel'."
+ },
+ "read": [
+  {
+   "book": "David E. Simon, An Embedded Software Primer",
+   "section": "Ch. 6 Introduction to real-time operating systems (tasks, states, semaphores, shared data)",
+   "free": "Mastering the FreeRTOS Real Time Kernel (free PDF on freertos.org)"
+  }
+ ],
+ "practice": {
+  "task": "Simulate the shared-data bug with Python threads, then fix it with a semaphore. Compare the totals with and without it.",
+  "language": "Python",
+  "code": "import threading, time\ntotal, sem = 0, threading.Semaphore(1)\n\ndef worker(use_sem):\n    global total\n    for _ in range(200):\n        if use_sem: sem.acquire()\n        t = total          # read\n        time.sleep(0)      # force a task switch between read and write\n        total = t + 1      # write\n        if use_sem: sem.release()\n\nfor use_sem in (False, True):\n    total = 0\n    ts = [threading.Thread(target=worker, args=(use_sem,)) for _ in range(4)]\n    [t.start() for t in ts]; [t.join() for t in ts]\n    print(\"with semaphore\" if use_sem else \"no semaphore  \", total, \"(expected 800)\")\n",
+  "links": [
+   {
+    "name": "FreeRTOS",
+    "url": "https://www.freertos.org/"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "An RTOS scheduler runs:",
+   "options": [
+    "The oldest task",
+    "The highest-priority Ready task",
+    "Tasks in turn always",
+    "The shortest task"
+   ],
+   "answer": 1,
+   "why": "Priority-based preemptive scheduling."
+  },
+  {
+   "q": "A task waiting for a semaphore is:",
+   "options": [
+    "Running",
+    "Ready",
+    "Blocked",
+    "Deleted"
+   ],
+   "answer": 2,
+   "why": "It cannot run until the event happens."
+  },
+  {
+   "q": "Priority inversion is fixed by:",
+   "options": [
+    "Removing priorities",
+    "Priority inheritance",
+    "Faster CPU",
+    "More semaphores"
+   ],
+   "answer": 1,
+   "why": "The holder temporarily gets the waiter's priority."
+  },
+  {
+   "q": "A counting semaphore initialised to 3 means:",
+   "options": [
+    "3 tasks",
+    "3 identical resources available",
+    "3 ms timeout",
+    "3 priorities"
+   ],
+   "answer": 1,
+   "why": "Up to 3 takes succeed before tasks block."
+  },
+  {
+   "q": "Deadlock with two semaphores is avoided by:",
+   "options": [
+    "Always taking them in the same order",
+    "Taking them randomly",
+    "Never giving them",
+    "Using interrupts"
+   ],
+   "answer": 0,
+   "why": "A fixed global order breaks circular wait."
+  }
+ ],
+ "cards": [
+  {
+   "front": "RTOS task states",
+   "back": "Running, Ready, Blocked (and Suspended in some RTOSes)."
+  },
+  {
+   "front": "Shared-data problem",
+   "back": "A task or ISR is interrupted mid-update of shared data, leaving it inconsistent. Fix: semaphores or disabling interrupts briefly."
+  },
+  {
+   "front": "Priority inversion",
+   "back": "High waits on Low holding a resource while Medium runs. Fix: priority inheritance or priority ceiling."
+  },
+  {
+   "front": "Binary vs counting semaphore",
+   "back": "Binary: 0/1, one resource or signal. Counting: 0..N, N identical resources."
+  }
+ ],
+ "sources": [
+  {
+   "type": "docs",
+   "name": "FreeRTOS",
+   "url": "https://www.freertos.org/",
+   "why": "Industry RTOS, free book",
+   "score": 24
+  },
+  {
+   "type": "reference",
+   "name": "Wikipedia: Priority inversion",
+   "url": "https://en.wikipedia.org/wiki/Priority_inversion",
+   "why": "Mars Pathfinder case study",
+   "score": 20
+  }
+ ],
+ "askPrompt": "Explain with a timeline the Mars Pathfinder priority inversion bug and how priority inheritance fixed it; then list 5 semaphore pitfalls from Simon's book.",
+ "generatedAt": "2026-12-10T00:00:00+00:00",
+ "by": "Claude"
+}

@@ -71,7 +71,7 @@ function Chat() {
 
   return (
     <div className="flex min-h-[calc(100dvh-7rem)] flex-col md:min-h-[calc(100dvh-5rem)]">
-      <PageHeader title="Ask Claude" sub="Your tutor, with your plan in mind." right={chat.length > 0 && !busy ? <Button onClick={() => { if (confirm("Clear this chat?")) { setState((d) => { d.chat = []; }); setError(""); } }}>Clear</Button> : undefined} />
+      <PageHeader title="Ask AI" sub="Your tutor, with your plan in mind." right={chat.length > 0 && !busy ? <Button onClick={() => { if (confirm("Clear this chat?")) { setState((d) => { d.chat = []; }); setError(""); } }}>Clear</Button> : undefined} />
       <div className="flex-1 space-y-3" aria-live="polite">
         {chat.length === 0 && !busy && (
           <div className="rounded-2xl border border-line bg-card p-4">

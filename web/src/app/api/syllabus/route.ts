@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { client, MODEL, apiError } from "@/lib/claude";
+import { apiError, generateJson } from "@/lib/ai";
 
 export const maxDuration = 300;
 
@@ -22,23 +21,14 @@ export async function POST(req: Request) {
   if (file.size > 30 * 1024 * 1024) return Response.json({ error: "File is over 30 MB." }, { status: 413 });
   const data = Buffer.from(await file.arrayBuffer()).toString("base64");
   const isPdf = file.type === "application/pdf";
-  const imgType = ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) ? (file.type as "image/png" | "image/jpeg" | "image/webp" | "image/gif") : null;
+  const imgType = ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) ? file.type : null;
   if (!isPdf && !imgType) return Response.json({ error: "Use a PDF, PNG, JPG or WEBP file." }, { status: 415 });
   try {
-    const res = await client.messages.parse({
-      model: MODEL,
-      max_tokens: 32000,
-      output_config: { effort: "medium", format: zodOutputFormat(Syllabus) },
-      messages: [{
-        role: "user",
-        content: [
-          isPdf ? { type: "document", source: { type: "base64", media_type: "application/pdf", data } } : { type: "image", source: { type: "base64", media_type: imgType!, data } },
-          { type: "text", text: `Extract the syllabus for ${semester} only (ignore other semesters). Split every unit into teachable topics in syllabus order. If this is an exam timetable or academic calendar, fill exams. Copy textbook names exactly.` },
-        ],
-      }],
-    });
-    if (!res.parsed_output) return Response.json({ error: "Couldn't read that file. Try a clearer copy." }, { status: 502 });
-    return Response.json(res.parsed_output);
+    const out = await generateJson(Syllabus, { maxTokens: 32000, parts: [
+          { inlineData: { mimeType: isPdf ? "application/pdf" : imgType!, data } },
+          { text: `Extract the syllabus for ${semester} only (ignore other semesters). Split every unit into teachable topics in syllabus order. If this is an exam timetable or academic calendar, fill exams. Copy textbook names exactly.` },
+    ] });
+    return Response.json(out);
   } catch (e) {
     return apiError(e);
   }
