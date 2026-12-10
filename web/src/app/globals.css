@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Theme is set by data-theme on <html> (toggle in the header); system preference is the default. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f6f6f3;
+  --card: #ffffff;
+  --fg: #141414;
+  --muted: #5f5f5a;
+  --line: #e4e4e0;
+  --soft: #efefeb;
+  --accent: #2e5bff;
+  --accent-soft: #e8eeff;
+  --accent-fg: #16308f;
+  --ok: #1e6b42;
+  --ok-soft: #e6f4ec;
+  --warn: #6b4a00;
+  --warn-soft: #fff1d6;
+  --bad: #b3261e;
+  --bad-soft: #fdecec;
+  --fit: #b3401a;
+  --fit-soft: #ffece5;
+  --inv: #141414;
+  --inv-fg: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1c1c1b;
+  --fg: #f2f2ee;
+  --muted: #a3a39e;
+  --line: #2c2c2a;
+  --soft: #242423;
+  --accent: #7c9bff;
+  --accent-soft: #1f2a4d;
+  --accent-fg: #c5d3ff;
+  --ok: #7fd1a3;
+  --ok-soft: #173326;
+  --warn: #f2c46b;
+  --warn-soft: #3a2d10;
+  --bad: #ff8a80;
+  --bad-soft: #3d1a18;
+  --fit: #ff9a76;
+  --fit-soft: #3d2117;
+  --inv: #f2f2ee;
+  --inv-fg: #141414;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-fit: var(--fit);
+  --color-fit-soft: var(--fit-soft);
+  --color-inv: var(--inv);
+  --color-inv-fg: var(--inv-fg);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+}
+
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

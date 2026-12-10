@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+# personal daily logs and automation drops stay on this laptop
+progress/
+inbox/
+.claude/settings.local.json
