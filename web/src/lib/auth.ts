@@ -13,6 +13,12 @@ export function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// Visitors without the owner cookie get the whole app as a demo; only the routes that spend the Gemini key stay owner-only.
+export const DEMO_COOKIE = "demo";
+export function guestAllowed(pathname: string): boolean {
+  return !pathname.startsWith("/api/") || pathname === "/api/leetcode" || pathname === "/api/video";
+}
+
 // Open only in local development without a passcode; production without one is locked (fail closed).
 export function gateMode(): "open" | "locked" | "passcode" {
   if (process.env.APP_PASSCODE) return "passcode";

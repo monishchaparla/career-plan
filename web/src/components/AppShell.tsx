@@ -19,6 +19,7 @@ export function Icon({ d, size = 22 }: { d: string; size?: number }) {
   );
 }
 
+const noSubscribe = () => () => {};
 const themeSubs = new Set<() => void>();
 const subscribeTheme = (f: () => void) => { themeSubs.add(f); return () => themeSubs.delete(f); };
 
@@ -43,6 +44,7 @@ export function ThemeToggle() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const demo = useSyncExternalStore(noSubscribe, () => /(?:^|; )demo=1/.test(document.cookie), () => false);
   if (path.startsWith("/focus") || path === "/login") return <>{children}</>;
   return (
     <div className="min-h-dvh md:flex">
@@ -63,6 +65,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/settings" className={`rounded-xl px-3 py-2.5 text-[15px] ${active("/settings") ? "bg-soft font-semibold" : "text-muted hover:bg-soft"}`}>Settings</Link>
       </aside>
       <main className="flex-1 min-w-0 pb-24 md:pb-8">
+        {demo && (
+          <p role="status" className="border-b border-line bg-soft px-4 py-2 text-center text-sm text-muted">
+            Public demo: everything works except the AI features. Your data stays in this browser. <Link href="/login" className="underline">Owner sign-in</Link>
+          </p>
+        )}
         <div className="mx-auto w-full max-w-5xl px-4 pt-4 md:px-8 md:pt-6">{children}</div>
       </main>
       <nav aria-label="Main" className="md:hidden fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-card px-2 pb-[env(safe-area-inset-bottom)] h-20">

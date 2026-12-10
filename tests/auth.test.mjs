@@ -41,3 +41,9 @@ test('checkGoogleClaims accepts only this app, verified, allowed, unexpired', as
   assert.notEqual(checkGoogleClaims(ok, 'cid', 'someone@gmail.com', now), null);
   assert.notEqual(checkGoogleClaims(ok, 'cid', '', now), null);
 });
+
+test('guestAllowed: pages and non-AI routes open, Gemini routes owner-only', async () => {
+  const { guestAllowed } = await import('../web/src/lib/auth.ts');
+  for (const p of ['/', '/study/lesson/x', '/api/leetcode', '/api/video']) assert.equal(guestAllowed(p), true, p);
+  for (const p of ['/api/ask', '/api/food', '/api/hint', '/api/lesson', '/api/syllabus']) assert.equal(guestAllowed(p), false, p);
+});
