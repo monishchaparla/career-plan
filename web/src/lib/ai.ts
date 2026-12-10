@@ -3,8 +3,8 @@
 import { z } from "zod";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
-// Tried in order: a model that 404s (renamed or retired) falls through to the next.
-const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash"].filter(Boolean) as string[];
+// Tried in order: a model that is retired (404), overloaded (503) or out of free quota (429) falls through to the next.
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.5-flash", "gemini-flash-lite-latest"].filter(Boolean) as string[];
 
 export const STUDENT = `The learner: 19-year-old B.Tech CSE student, Andhra University (Visakhapatnam), semester 3-2
 (OOSE, Machine Learning, Cryptography and Network Security, Cloud Computing, Embedded Systems + labs).
@@ -28,6 +28,7 @@ export function apiError(e: unknown) {
 async function call(method: "generateContent" | "streamGenerateContent", body: object): Promise<Response> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new AiError(NO_KEY, 503);
+  let last = 0;
   for (const model of MODELS) {
     const r = await fetch(`${BASE}/${model}:${method}${method === "streamGenerateContent" ? "?alt=sse" : ""}`, {
       method: "POST",
@@ -35,13 +36,14 @@ async function call(method: "generateContent" | "streamGenerateContent", body: o
       body: JSON.stringify(body),
       cache: "no-store",
     });
-    if (r.status === 404) continue;
     if (r.ok) return r;
+    if ([404, 429, 503].includes(r.status)) { last = r.status; continue; }
     const detail = ((await r.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message ?? "";
-    if (r.status === 429) throw new AiError("Free AI limit reached for now. Try again in a minute (or tomorrow if the daily quota is used up).", 429);
     if (/api key/i.test(detail) || r.status === 401 || r.status === 403) throw new AiError(`Gemini rejected the key. Check GEMINI_API_KEY. (${detail})`, 503);
     throw new AiError(`Gemini error ${r.status}: ${detail}`, 502);
   }
+  if (last === 429) throw new AiError("Free AI limit reached for now. Try again in a minute (or tomorrow if the daily quota is used up).", 429);
+  if (last === 503) throw new AiError("Gemini is overloaded right now. Try again in a minute.", 503);
   throw new AiError("No Gemini model available. Set GEMINI_MODEL in env to a current model name.", 502);
 }
 
