@@ -41,7 +41,7 @@ export function ThemeToggle() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  if (path.startsWith("/focus")) return <>{children}</>;
+  if (path.startsWith("/focus") || path === "/login") return <>{children}</>;
   return (
     <div className="min-h-dvh md:flex">
       <aside className="hidden md:flex md:w-60 md:flex-none md:flex-col md:gap-1 md:border-r md:border-line md:p-4 md:sticky md:top-0 md:h-dvh">

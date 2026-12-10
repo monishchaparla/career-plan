@@ -73,8 +73,8 @@ function viewToday() {
   <div class="card">
     <div class="row"><select data-id="quickFood" class="grow" aria-label="Quick add food">
       <option value="">Quick add…</option>
-      ${C().recipes.map((r, i) => `<option value="r${i}">${esc(r.name)} · ${r.protein} g · ${r.kcal} kcal</option>`).join('')}
-      ${C().mess.map((m, i) => `<option value="m${i}">${esc(m.name)} · ${m.kcal} kcal</option>`).join('')}
+      ${C().recipes.map((r, i) => `<option value="r${i}">${esc(r.name)} · ${esc(r.protein)} g · ${esc(r.kcal)} kcal</option>`).join('')}
+      ${C().mess.map((m, i) => `<option value="m${i}">${esc(m.name)} · ${esc(m.kcal)} kcal</option>`).join('')}
     </select><button data-act="quickAdd">Add</button></div>
     <div class="row" style="margin-top:8px">
       <input data-id="fName" placeholder="Custom food" class="grow"><input data-id="fKcal" type="number" placeholder="kcal" style="width:80px"><input data-id="fProt" type="number" placeholder="prot g" style="width:80px">
@@ -113,7 +113,7 @@ function viewPlan() {
     </details>`; }).join('')}</div>
   <h2>3-2 semester</h2>
   ${C().subjects.map((s) => { const n = s.units.filter((_, i) => P[`${s.code}:${i}`]).length; return `
-    <div class="card"><details><summary><b>${esc(s.name)}</b> <span class="muted">${s.code} · ${n}/${s.units.length}</span></summary>
+    <div class="card"><details><summary><b>${esc(s.name)}</b> <span class="muted">${esc(s.code)} · ${n}/${s.units.length}</span></summary>
       ${bar(n, s.units.length)}
       <p>${esc(s.book)}</p>
       <label class="f">Exam date<input type="date" data-act="examDate" data-key="${esc(s.name)}" value="${examOf(s.name)}"></label>
@@ -144,13 +144,13 @@ function viewGym() {
   const w = [...S.weights].sort((a, b) => a.date.localeCompare(b.date)).slice(-8);
   return `
   <h1>Gym</h1>
-  <p>${isGym ? `Today: <b>${esc(split.day)}</b> · ${S.settings.day.gymStart}, ${S.settings.day.gymMin} min` : 'Rest day. Walk 30 min, stretch.'}</p>
+  <p>${isGym ? `Today: <b>${esc(split.day)}</b> · ${esc(S.settings.day.gymStart)}, ${esc(S.settings.day.gymMin)} min` : 'Rest day. Walk 30 min, stretch.'}</p>
   ${isGym ? `<div class="row"><span class="muted grow">Change day:</span>${C().gym.map((g, i) => `<button class="${i === di ? 'primary' : ''}" data-act="gymDay" data-key="${i}">${esc(g.day)}</button>`).join('')}</div>
   <div class="card">${split.ex.map(([name, sets, reps, start]) => {
     const hist = (S.lifts[name] || []).filter((h) => h.date !== ui.date);
     const sug = nextLoad(hist, start, name.match(/squat|deadlift|press|leg press/i) ? 2.5 : 1.25);
     const todayH = (S.lifts[name] || []).find((h) => h.date === ui.date);
-    return `<div class="block"><div class="grow"><div class="title">${esc(name)}</div><div class="detail">${sets} × ${reps} @ ${sug} kg suggested</div></div>
+    return `<div class="block"><div class="grow"><div class="title">${esc(name)}</div><div class="detail">${esc(sets)} × ${esc(reps)} @ ${esc(sug)} kg suggested</div></div>
       <input type="number" step="0.25" data-id="kg-${esc(name)}" value="${todayH?.kg ?? sug}" style="width:80px" aria-label="kg">
       <button data-act="lift" data-key="${esc(name)}|1" class="${todayH?.hit === true ? 'primary' : ''}">All reps</button>
       <button data-act="lift" data-key="${esc(name)}|0" class="${todayH?.hit === false ? 'primary' : ''}">Missed</button></div>`; }).join('')}</div>` : ''}
@@ -174,7 +174,7 @@ function viewDiet() {
     <p>Covers ~${g.proteinPerDay} g protein/day on top of ~10 g from mess.${g.shortfall ? ` <span class="err">Short by ${g.shortfall} g/day: raise budget or add whey later.</span>` : ''}</p>
     <p>No fridge: buy eggs twice a week, keep dry goods airtight.</p></div>
   <h2>Recipes (induction · kadai · pan)</h2>
-  ${C().recipes.map((r) => `<div class="card"><details><summary><b>${esc(r.name)}</b> <span class="muted">${r.protein} g · ${r.kcal} kcal</span></summary><p>${esc(r.how)}</p></details></div>`).join('')}
+  ${C().recipes.map((r) => `<div class="card"><details><summary><b>${esc(r.name)}</b> <span class="muted">${esc(r.protein)} g · ${esc(r.kcal)} kcal</span></summary><p>${esc(r.how)}</p></details></div>`).join('')}
   <h2>Brands to consider</h2>
   <div class="card">${C().products.map((p) => `<p><b>${esc(p.item)}:</b> ${esc(p.candidates)}</p>`).join('')}<p>Check the current rating and price before buying; this list stores no ratings.</p></div>`;
 }
@@ -201,7 +201,7 @@ function viewJobs() {
     <input data-id="jTitle" placeholder="Role"><div class="grid2" style="margin-top:8px"><input data-id="jCompany" placeholder="Company"><input data-id="jDeadline" type="date"></div>
     <input data-id="jUrl" placeholder="Link (https://…)" style="margin-top:8px"><button data-act="jobAdd" style="margin-top:8px">Add job</button></div>
   ${jobs.map((j) => { const i = S.jobs.indexOf(j); return `<div class="card"><div class="row"><div class="grow"><b>${esc(j.title)}</b> · ${esc(j.company)}
-      <p>${j.deadline ? `Deadline ${j.deadline}` : ''}${j.score ? ` · match ${j.score}%` : ''}${j.source ? ` · ${esc(j.source)}` : ''}</p>${j.notes ? `<p>${esc(j.notes)}</p>` : ''}</div>
+      <p>${j.deadline ? `Deadline ${esc(j.deadline)}` : ''}${j.score ? ` · match ${Number(j.score) || 0}%` : ''}${j.source ? ` · ${esc(j.source)}` : ''}</p>${j.notes ? `<p>${esc(j.notes)}</p>` : ''}</div>
       <select data-act="jobStatus" data-key="${i}" style="width:auto">${STATUSES.map((s) => `<option ${s === j.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
       <div class="row">${/^https?:\/\//.test(j.url || '') ? `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Open</a>` : ''}<button class="ghost" data-act="jobDel" data-key="${i}">Remove</button></div></div>`; }).join('') || '<p>No jobs yet.</p>'}
   <h2>Resume vault</h2>
