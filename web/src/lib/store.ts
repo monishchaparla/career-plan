@@ -21,13 +21,13 @@ export type Lesson = {
   askPrompt: string; generatedAt: string;
 };
 export type DsaProblem = { slug: string; title: string; difficulty?: string; status: "todo" | "trying" | "solved" | "revisit"; notes: string; tags?: string[]; content?: string; hints?: string[]; updated: string };
-export type Job = { title: string; company: string; url: string; deadline: string; status: string; score?: number; notes?: string; source?: string; appliedOn?: string };
+export type Job = { title: string; company: string; url: string; deadline: string; status: string; score?: number; notes?: string; source?: string; appliedOn?: string; openedOn?: string };
 export type ChatMsg = { role: "user" | "assistant"; content: string; context?: string };
 
 const content = { subjects: SUBJECTS, roadmap: ROADMAP, diagnostic: DIAGNOSTIC, gym: GYM_SPLIT, recipes: RECIPES, mess: MESS, pantry: PANTRY, products: PRODUCTS, skin: SKIN, resources: RESOURCES };
 
 export const initialState = {
-  settings: DEFAULT_SETTINGS as typeof DEFAULT_SETTINGS & { budgetOverride?: Record<string, number>; extraGroceries?: { name: string; price: number; when: "today" | "week" | "always"; week: string }[] },
+  settings: DEFAULT_SETTINGS as Omit<typeof DEFAULT_SETTINGS, "exams"> & { exams: { subj: string; date: string }[] } & { budgetOverride?: Record<string, number>; extraGroceries?: { name: string; price: number; when: "today" | "week" | "always"; week: string }[] },
   content,
   logs: {} as Record<string, DayLog>,
   progress: {} as Record<string, boolean>,

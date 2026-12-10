@@ -12,7 +12,9 @@ export default function Login() {
     const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passcode }) });
     if (res.ok) {
       const next = new URLSearchParams(location.search).get("next") ?? "/";
-      location.href = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      let dest = "/";
+      try { const u = new URL(next, location.origin); if (u.origin === location.origin) dest = u.pathname + u.search + u.hash; } catch {} // same-origin only: blocks //evil and /\evil
+      location.href = dest;
     } else {
       setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Sign-in failed.");
       setBusy(false);

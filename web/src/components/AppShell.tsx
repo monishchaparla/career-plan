@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const NAV = [
   { href: "/", label: "Home", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
@@ -19,14 +19,16 @@ export function Icon({ d, size = 22 }: { d: string; size?: number }) {
   );
 }
 
+const themeSubs = new Set<() => void>();
+const subscribeTheme = (f: () => void) => { themeSubs.add(f); return () => themeSubs.delete(f); };
+
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
-  useEffect(() => setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light"), []);
+  const theme = useSyncExternalStore(subscribeTheme, () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"), () => null);
   const flip = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     localStorage.setItem("theme", next);
-    setTheme(next);
+    themeSubs.forEach((f) => f());
   };
   return (
     <button onClick={flip} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
