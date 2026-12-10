@@ -18,3 +18,16 @@ export function gateMode(): "open" | "locked" | "passcode" {
   if (process.env.APP_PASSCODE) return "passcode";
   return process.env.NODE_ENV === "production" ? "locked" : "open";
 }
+
+// Google sign-in: claims come from Google's tokeninfo endpoint for the ID token the browser received.
+export type GoogleClaims = { aud?: string; iss?: string; email?: string; email_verified?: string | boolean; exp?: string };
+// Returns null when the token belongs to this app and an allowed, verified email; else the reason it fails.
+export function checkGoogleClaims(c: GoogleClaims, clientId: string, allowed: string, now = Date.now()): string | null {
+  if (!clientId || c.aud !== clientId) return "Token is for a different app.";
+  if (c.iss !== "accounts.google.com" && c.iss !== "https://accounts.google.com") return "Token is not from Google.";
+  if (String(c.email_verified) !== "true") return "Email is not verified.";
+  if (!c.exp || Number(c.exp) * 1000 < now) return "Sign-in expired. Try again.";
+  const list = allowed.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (!c.email || !list.includes(c.email.toLowerCase())) return "This Google account is not allowed.";
+  return null;
+}

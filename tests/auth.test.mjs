@@ -27,3 +27,17 @@ test('gateMode fails closed in production without a passcode', () => {
   if (saved.p === undefined) delete process.env.APP_PASSCODE; else process.env.APP_PASSCODE = saved.p;
   process.env.NODE_ENV = saved.n;
 });
+
+test('checkGoogleClaims accepts only this app, verified, allowed, unexpired', async () => {
+  const { checkGoogleClaims } = await import('../web/src/lib/auth.ts');
+  const ok = { aud: 'cid', iss: 'https://accounts.google.com', email: 'Me@Gmail.com', email_verified: 'true', exp: '2000000000' };
+  const now = 1_900_000_000_000;
+  assert.equal(checkGoogleClaims(ok, 'cid', 'a@x.com, me@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims({ ...ok, aud: 'other' }, 'cid', 'me@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims(ok, '', 'me@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims({ ...ok, iss: 'evil.com' }, 'cid', 'me@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims({ ...ok, email_verified: 'false' }, 'cid', 'me@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims({ ...ok, exp: '1' }, 'cid', 'me@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims(ok, 'cid', 'someone@gmail.com', now), null);
+  assert.notEqual(checkGoogleClaims(ok, 'cid', '', now), null);
+});
