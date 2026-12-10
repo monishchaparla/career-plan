@@ -3,7 +3,7 @@
 // Selectors must return a slice of state as-is (no new arrays/objects) or React re-renders forever;
 // derive values in the component with useMemo.
 import { useSyncExternalStore } from "react";
-import { DEFAULT_SETTINGS, SUBJECTS, ROADMAP, DIAGNOSTIC, GYM_SPLIT, RECIPES, MESS, PANTRY, PRODUCTS, SKIN, RESOURCES } from "./data";
+import { DEFAULT_SETTINGS, SUBJECTS, ROADMAP, DIAGNOSTIC, GYM_SPLIT, RECIPES, MESS, PANTRY, PRODUCTS, SKIN, RESOURCES } from "./data.js";
 
 export type FoodEntry = { name: string; kcal: number; protein: number; at?: string };
 export type DayLog = { done: Record<string, boolean>; food: FoodEntry[]; skin: Record<string, boolean>; notes: string; water?: number; gymDay?: number; focusMin?: number };
@@ -73,11 +73,29 @@ export function setState(fn: (draft: AppState) => void) {
   const next = structuredClone(state);
   fn(next);
   state = next;
-  localStorage.setItem(KEY, JSON.stringify(state));
+  save();
   subs.forEach((f) => f());
 }
 
-export function replaceState(next: AppState) { state = merge(structuredClone(initialState), next); localStorage.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); }
+export function replaceState(next: AppState) { state = merge(structuredClone(initialState), next); save(); subs.forEach((f) => f()); }
+
+// localStorage holds ~5 MB. When full, drop cached lessons (they can be regenerated) oldest first, then retry.
+// Returns false when the change could not be saved even with no lessons left.
+export function save(): boolean {
+  const ids = Object.keys(state.lessons).sort((a, b) => (state.lessons[a].generatedAt ?? "").localeCompare(state.lessons[b].generatedAt ?? ""));
+  for (;;) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch {
+      const id = ids.shift();
+      if (id === undefined) break;
+      const lessons = { ...state.lessons };
+      delete lessons[id];
+      state = { ...state, lessons };
+    }
+  }
+  alert("Storage is full, so this change is NOT saved. Open Settings and export a backup now.");
+  return false;
+}
 
 const subscribe = (f: () => void) => { subs.add(f); return () => subs.delete(f); };
 
