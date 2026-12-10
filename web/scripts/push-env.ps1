@@ -1,7 +1,7 @@
 # Copies the app's settings from web/.env.local to Vercel (production) and redeploys, so the phone app uses the same keys.
 # Run from anywhere:  powershell -File web\scripts\push-env.ps1
 # Values are never printed.
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"  # vercel prints hints on stderr; failures are caught via $LASTEXITCODE
 $web = Split-Path $PSScriptRoot -Parent
 Set-Location $web
 $names = "GEMINI_API_KEY", "GEMINI_MODEL", "APP_PASSCODE", "NEXT_PUBLIC_GOOGLE_CLIENT_ID", "ALLOWED_EMAILS"
